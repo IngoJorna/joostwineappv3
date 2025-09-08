@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="joostwineappv3"
+    android:label="Joost Wine App"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
