@@ -131,7 +131,7 @@ class _WineListPageState extends State<WineListPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 16, top: 60, right: 16),
+            padding: const EdgeInsets.only(left: 0, top: 60, right: 16),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 double maxWidth = 500;
@@ -141,6 +141,7 @@ class _WineListPageState extends State<WineListPage> {
                     width: width,
                     child: Row(
                       children: [
+                        const SizedBox(width: 20),
                         Expanded(
                           child: TextField(
                             decoration: InputDecoration(

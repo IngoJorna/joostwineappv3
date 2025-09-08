@@ -53,12 +53,15 @@ class _MyAppState extends State<MyApp> {
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.red,
           foregroundColor: Colors.white,
-          elevation: 4,
+          elevation: 0,
         ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: Colors.red,
           foregroundColor: Colors.white,
         ),
+  splashColor: Colors.transparent,
+  highlightColor: Colors.transparent,
+  splashFactory: NoSplash.splashFactory,
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
@@ -67,12 +70,15 @@ class _MyAppState extends State<MyApp> {
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.red,
           foregroundColor: Colors.white,
-          elevation: 4,
+          elevation: 0,
         ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: Colors.red,
           foregroundColor: Colors.white,
         ),
+  splashColor: Colors.transparent,
+  highlightColor: Colors.transparent,
+  splashFactory: NoSplash.splashFactory,
       ),
       themeMode: ThemeMode.system,
     home: _loading
@@ -131,17 +137,10 @@ class _HomePageState extends State<HomePage> {
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF181818), // match new dark background
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black54,
-              blurRadius: 8,
-              offset: Offset(0, -2),
-            ),
-          ],
+          color: Color(0xFF181818), // match scaffold background
         ),
         child: BottomNavigationBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: Color(0xFF181818),
           selectedItemColor: Colors.red,
           unselectedItemColor: Colors.white70,
           currentIndex: _selectedIndex,

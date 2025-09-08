@@ -12,130 +12,125 @@ class WineDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF181818),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 16.0),
-            child: Container(
-              constraints: BoxConstraints(
-                minHeight: MediaQuery.of(context).size.height * 0.92,
-                maxWidth: 700,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF232323),
-                borderRadius: BorderRadius.circular(36),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.4),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
+      body: Center(
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 60.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2C2C2C),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                ],
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back, color: Colors.white, size: 34),
-                        iconSize: 34,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.edit, color: Colors.white, size: 30),
-                        tooltip: 'Edit Wine',
-                        iconSize: 30,
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => AddWinePage(
-                                userId: wine.userId,
-                                onWineAdded: () {},
-                                wineToEdit: wine,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              wine.name,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
                               ),
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          );
-                        },
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.edit, color: Colors.white),
+                            tooltip: 'Edit Wine',
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => AddWinePage(
+                                    userId: wine.userId,
+                                    onWineAdded: () {},
+                                    wineToEdit: wine,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  if ((wine.imageFront != null && wine.imageFront!.isNotEmpty) || (wine.imageBack != null && wine.imageBack!.isNotEmpty))
-                    Center(
-                      child: SizedBox(
-                        height: 260,
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            return ConstrainedBox(
-                              constraints: const BoxConstraints(maxHeight: 260),
-                              child: _swipeableImages([
-                                if (wine.imageFront != null && wine.imageFront!.isNotEmpty) wine.imageFront!,
-                                if (wine.imageBack != null && wine.imageBack!.isNotEmpty) wine.imageBack!,
-                              ]),
-                            );
-                          },
+                      const SizedBox(height: 20),
+                      if ((wine.imageFront != null && wine.imageFront!.isNotEmpty) || (wine.imageBack != null && wine.imageBack!.isNotEmpty))
+                        Center(
+                          child: SizedBox(
+                            height: 180,
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                return ConstrainedBox(
+                                  constraints: const BoxConstraints(maxHeight: 180),
+                                  child: _swipeableImages([
+                                    if (wine.imageFront != null && wine.imageFront!.isNotEmpty) wine.imageFront!,
+                                    if (wine.imageBack != null && wine.imageBack!.isNotEmpty) wine.imageBack!,
+                                  ]),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 24),
+                      Center(
+                        child: Text(
+                          '${wine.year}  •  ${wine.kind}',
+                          style: const TextStyle(color: Colors.white70, fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                    ),
-                  const SizedBox(height: 32),
-                  Center(
-                    child: Text(
-                      wine.name,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 40, letterSpacing: 1.2),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Center(
-                    child: Text(
-                      '${wine.year}  •  ${wine.kind}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: 1.1),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Divider(color: Colors.white24, thickness: 1.2),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(child: _detailTile('Type', wine.type, large: true)),
-                      const SizedBox(width: 24),
-                      Expanded(child: _detailTile('Winery', wine.winery, large: true)),
+                      const SizedBox(height: 24),
+                      Divider(color: Colors.white12, thickness: 1),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Expanded(child: _detailTile('Type', wine.type, large: true)),
+                          const SizedBox(width: 16),
+                          Expanded(child: _detailTile('Winery', wine.winery, large: true)),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(child: _detailTile('Grape', wine.grape, large: true)),
+                          const SizedBox(width: 16),
+                          Expanded(child: _detailTile('Region', wine.region, large: true)),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(child: _detailTile('Country', wine.country, large: true)),
+                          const SizedBox(width: 16),
+                          Expanded(child: _detailTile('Storage', wine.storage, large: true)),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(child: _detailTile('Amount', wine.amount.toString(), large: true)),
+                          const SizedBox(width: 16),
+                          Expanded(child: _detailTile('Price', '€${wine.price.toStringAsFixed(2)}', large: true)),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      _detailTile('Comment', wine.comment, large: true),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(child: _detailTile('Grape', wine.grape, large: true)),
-                      const SizedBox(width: 24),
-                      Expanded(child: _detailTile('Region', wine.region, large: true)),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(child: _detailTile('Country', wine.country, large: true)),
-                      const SizedBox(width: 24),
-                      Expanded(child: _detailTile('Storage', wine.storage, large: true)),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(child: _detailTile('Amount', wine.amount.toString(), large: true)),
-                      const SizedBox(width: 24),
-                      Expanded(child: _detailTile('Price', '€${wine.price.toStringAsFixed(2)}', large: true)),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  _detailTile('Comment', wine.comment, large: true),
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -146,47 +141,50 @@ class WineDetailPage extends StatelessWidget {
     int currentPage = 0;
     return StatefulBuilder(
       builder: (context, setState) {
-        return Column(
-          children: [
-            SizedBox(
-              height: 220,
-              child: PageView.builder(
-                controller: pageController,
-                itemCount: imagePaths.length,
-                onPageChanged: (index) => setState(() => currentPage = index),
-                itemBuilder: (context, index) {
-                  final path = imagePaths[index];
-                  return GestureDetector(
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => FullScreenImagePage(
-                            imagePaths: imagePaths,
-                            initialIndex: index,
+        return SizedBox(
+          height: 180,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Expanded(
+                child: PageView.builder(
+                  controller: pageController,
+                  itemCount: imagePaths.length,
+                  onPageChanged: (index) => setState(() => currentPage = index),
+                  itemBuilder: (context, index) {
+                    final path = imagePaths[index];
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => FullScreenImagePage(
+                              imagePaths: imagePaths,
+                              initialIndex: index,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    child: _wineImage(path, large: true),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(imagePaths.length, (i) => Container(
-                width: 14,
-                height: 14,
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i == currentPage ? Colors.white : Colors.white.withOpacity(0.4),
-                  border: Border.all(color: Colors.white24, width: 1),
+                        );
+                      },
+                      child: _wineImage(path, large: true),
+                    );
+                  },
                 ),
-              )),
-            ),
-          ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(imagePaths.length, (i) => Container(
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == currentPage ? Colors.white : Colors.white.withOpacity(0.4),
+                    border: Border.all(color: Colors.white24, width: 1),
+                  ),
+                )),
+              ),
+            ],
+          ),
         );
       },
     );
