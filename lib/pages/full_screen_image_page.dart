@@ -1,51 +1,125 @@
 import 'package:flutter/material.dart';
 import 'dart:io';
 
-class FullScreenImagePage extends StatelessWidget {
-  final String imagePath;
-  const FullScreenImagePage({Key? key, required this.imagePath}) : super(key: key);
+class FullScreenImagePage extends StatefulWidget {
+  final List<String> imagePaths;
+  final int initialIndex;
+  const FullScreenImagePage({Key? key, required this.imagePaths, this.initialIndex = 0}) : super(key: key);
+
+  @override
+  State<FullScreenImagePage> createState() => _FullScreenImagePageState();
+}
+
+class _FullScreenImagePageState extends State<FullScreenImagePage> {
+  late int _currentIndex;
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: _currentIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final double width = MediaQuery.of(context).size.width * 0.9;
     final double height = MediaQuery.of(context).size.height * 0.7;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFF181818),
       body: Stack(
         children: [
           Center(
-            child: imagePath.startsWith('http')
-                ? Image.network(
-                    imagePath,
-                    width: width,
-                    height: height,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: widget.imagePaths.length,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentIndex = index;
+                  });
+                },
+                itemBuilder: (context, index) {
+                  final imagePath = widget.imagePaths[index];
+                  if (imagePath.startsWith('http')) {
+                      return Image.network(
+                        imagePath,
+                        width: width,
+                        height: height,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          width: width,
+                          height: height,
+                          color: Colors.grey[800],
+                          child: const Icon(Icons.broken_image, color: Colors.white),
+                        ),
+                      );
+                  } else {
+                    return Image.file(
+                      File(imagePath),
                       width: width,
                       height: height,
-                      color: Colors.grey[800],
-                      child: const Icon(Icons.broken_image, color: Colors.white),
-                    ),
-                  )
-                : Image.file(
-                    File(imagePath),
-                    width: width,
-                    height: height,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: width,
-                      height: height,
-                      color: Colors.grey[800],
-                      child: const Icon(Icons.broken_image, color: Colors.white),
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        width: width,
+                        height: height,
+                        color: Colors.grey[800],
+                        child: const Icon(Icons.broken_image, color: Colors.white),
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
+          ),
+          if (widget.imagePaths.length > 1)
+            Positioned(
+              bottom: 64, // Move dots higher up from the bottom
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  widget.imagePaths.length,
+                  (i) => Container(
+                    width: 14,
+                    height: 14,
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i == _currentIndex ? Colors.white : Colors.white.withOpacity(0.4),
+                      border: Border.all(color: Colors.white24, width: 1),
                     ),
                   ),
-          ),
+                ),
+              ),
+            ),
           Positioned(
             top: 96,
             left: 16,
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.white, size: 32),
-              onPressed: () => Navigator.of(context).pop(),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.4),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white, size: 32),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
           ),
         ],

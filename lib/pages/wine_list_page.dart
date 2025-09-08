@@ -61,6 +61,7 @@ class _WineListPageState extends State<WineListPage> {
       return nameMatch || yearMatch;
     }).toList();
     return Scaffold(
+      backgroundColor: const Color(0xFF181818),
       body: Column(
         children: [
           // Search bar with original padding
@@ -76,14 +77,22 @@ class _WineListPageState extends State<WineListPage> {
                     child: TextField(
                       decoration: InputDecoration(
                         hintText: 'Search wine name...',
-                        prefixIcon: Icon(Icons.search),
+                        prefixIcon: Icon(Icons.search, color: Color(0xFFB0B0B0)),
                         filled: true,
-                        fillColor: Color(0xFF222222),
+                        fillColor: Color(0xFF353535), // even lighter for search bar
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(20),
-                          borderSide: BorderSide.none,
+                          borderSide: BorderSide(color: Color(0xFF444444), width: 1),
                         ),
-                        hintStyle: TextStyle(color: Colors.white54),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide(color: Color(0xFF444444), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide(color: Color(0xFF888888), width: 1.5),
+                        ),
+                        hintStyle: TextStyle(color: Colors.white70),
                       ),
                       style: TextStyle(color: Colors.white),
                       onChanged: (value) {
@@ -138,7 +147,7 @@ class _WineListPageState extends State<WineListPage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
-                color: const Color(0xFF222222),
+                color: const Color(0xFF2C2C2C), // lighter than before for contrast
                 child: SizedBox(
                   height: 90,
                   child: Row(
