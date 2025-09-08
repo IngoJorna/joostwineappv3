@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 
 class ProfilePage extends StatelessWidget {
   final String username;
-  final String password;
   final Future<void> Function() onLogout;
 
   const ProfilePage({
     super.key,
     required this.username,
-    required this.password,
     required this.onLogout,
   });
 
@@ -38,23 +36,7 @@ class ProfilePage extends StatelessWidget {
                 style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
-            const SizedBox(height: 24),
-            Text(
-              'Password (hashed)',
-              style: const TextStyle(color: Colors.white70, fontSize: 16),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-              decoration: BoxDecoration(
-                color: const Color(0xFF222222),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                password,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
-              ),
-            ),
+            // ...password UI removed...
             const Spacer(),
             ElevatedButton(
               style: ElevatedButton.styleFrom(

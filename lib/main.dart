@@ -161,7 +161,6 @@ class ProfilePageWrapper extends StatefulWidget {
 
 class _ProfilePageWrapperState extends State<ProfilePageWrapper> {
   String? _username;
-  String? _password;
   bool _loading = true;
 
   @override
@@ -176,19 +175,17 @@ class _ProfilePageWrapperState extends State<ProfilePageWrapper> {
     final user = await WineDatabase.getUserByUsername(username);
     setState(() {
       _username = user?.username;
-      _password = user?.password;
       _loading = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading || _username == null || _password == null) {
+    if (_loading || _username == null) {
       return const Center(child: CircularProgressIndicator());
     }
     return ProfilePage(
       username: _username!,
-      password: _password!,
       onLogout: () async {
         final prefs = await SharedPreferences.getInstance();
         await prefs.clear();

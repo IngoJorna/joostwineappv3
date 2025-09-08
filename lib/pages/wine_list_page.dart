@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+// import 'package:shared_preferences/shared_preferences.dart';
 import '../db/wine_database.dart';
 import 'wine_detail_page.dart';
 import 'add_wine_page.dart';
@@ -14,6 +14,7 @@ class WineListPage extends StatefulWidget {
 
 class _WineListPageState extends State<WineListPage> {
   List<Wine> _wines = [];
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -52,11 +53,58 @@ class _WineListPageState extends State<WineListPage> {
 
   @override
   Widget build(BuildContext context) {
+  // Removed duplicate filteredWines definition; see below for improved version.
+    final filteredWines = _wines.where((wine) {
+      final query = _searchQuery.toLowerCase();
+      final nameMatch = wine.name.toLowerCase().contains(query);
+      final yearMatch = wine.year.toString().contains(query);
+      return nameMatch || yearMatch;
+    }).toList();
     return Scaffold(
-      body: ListView.builder(
-        itemCount: _wines.length,
-        itemBuilder: (context, index) {
-          final wine = _wines[index];
+      body: Column(
+        children: [
+          // Search bar with original padding
+          Padding(
+            padding: const EdgeInsets.only(left: 16, top: 60, right: 16),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                double maxWidth = 500;
+                double width = constraints.maxWidth < maxWidth ? constraints.maxWidth : maxWidth;
+                return Center(
+                  child: SizedBox(
+                    width: width,
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Search wine name...',
+                        prefixIcon: Icon(Icons.search),
+                        filled: true,
+                        fillColor: Color(0xFF222222),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide.none,
+                        ),
+                        hintStyle: TextStyle(color: Colors.white54),
+                      ),
+                      style: TextStyle(color: Colors.white),
+                      onChanged: (value) {
+                        setState(() {
+                          _searchQuery = value;
+                        });
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          // Reduce space between search bar and list by removing or reducing vertical margin
+          SizedBox(height: 4),
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.only(top: 0),
+              itemCount: filteredWines.length,
+              itemBuilder: (context, index) {
+                final wine = filteredWines[index];
           Color iconColor;
           switch (wine.kind.toLowerCase()) {
             case 'white':
@@ -72,7 +120,7 @@ class _WineListPageState extends State<WineListPage> {
           return AnimatedContainer(
             duration: Duration(milliseconds: 400 + index * 50),
             curve: Curves.easeInOut,
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), // reduce vertical margin
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0, end: 1),
               duration: Duration(milliseconds: 500 + index * 50),
@@ -200,6 +248,9 @@ class _WineListPageState extends State<WineListPage> {
           );
         },
       ),
+    ),
+  ],
+),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.of(context).push(
