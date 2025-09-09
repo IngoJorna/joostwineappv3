@@ -2,19 +2,11 @@ import 'package:flutter/material.dart';
 import '../constants.dart';
 
 class ProfilePage extends StatelessWidget {
-
-  void _showError(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
   final String username;
-  final Future<void> Function() onLogout;
 
   const ProfilePage({
     super.key,
     required this.username,
-    required this.onLogout,
   });
 
   @override
@@ -23,59 +15,66 @@ class ProfilePage extends StatelessWidget {
       backgroundColor: AppColors.background(context),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 64),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Username',
-                          style: TextStyle(color: AppColors.white70(context), fontSize: 16),
-                        ),
+              // Top block: Header
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.card(context),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Profile',
+                      style: TextStyle(
+                        color: AppColors.white(context),
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
                       ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: AppColors.inputFill(context),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          username,
-                          style: TextStyle(color: AppColors.white(context), fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 24.0, top: 8.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kRedAccent,
-                      foregroundColor: AppColors.white(context),
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              const SizedBox(height: 32),
+              // User info block
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.card(context),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Username',
+                      style: TextStyle(color: AppColors.white70(context), fontSize: 16),
                     ),
-                    onPressed: () async {
-                      try {
-                        await onLogout();
-                      } catch (e) {
-                        _showError(context, 'Logout failed.');
-                      }
-                    },
-                    child: const Text('Logout', style: TextStyle(fontSize: 18)),
-                  ),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: AppColors.inputFill(context),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        username,
+                        style: TextStyle(color: AppColors.white(context), fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

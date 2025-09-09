@@ -46,20 +46,6 @@ class _ProfilePageWrapperState extends State<ProfilePageWrapper> {
     }
     return ProfilePage(
       username: _username!,
-      onLogout: () async {
-        try {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.clear();
-          // ignore: use_build_context_synchronously
-          Navigator.of(context).popUntil((route) => route.isFirst);
-          // ignore: use_build_context_synchronously
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => LoginPage(onLoginSuccess: () {})),
-          );
-        } catch (e) {
-          _showError('Logout failed.');
-        }
-      },
     );
   }
 }
