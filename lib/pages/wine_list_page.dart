@@ -27,6 +27,11 @@ class _WineListPageState extends State<WineListPage> {
   @override
   void initState() {
     super.initState();
+    // Set navigation bar color to match app background
+    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+      systemNavigationBarColor: Color(0xFF181818),
+      systemNavigationBarIconBrightness: Brightness.light,
+    ));
     _loadWines();
   }
 
