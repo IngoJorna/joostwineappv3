@@ -78,18 +78,21 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   int? _userId;
   bool _loading = true;
+  ThemeMode _themeMode = ThemeMode.system;
 
   @override
   void initState() {
     super.initState();
-    _checkLogin();
+    _loadPrefs();
   }
 
-  Future<void> _checkLogin() async {
+  Future<void> _loadPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       setState(() {
         _userId = prefs.getInt('userId');
+        final themeString = prefs.getString('themeMode') ?? 'system';
+        _themeMode = _themeModeFromString(themeString);
         _loading = false;
       });
     } catch (e) {
@@ -106,6 +109,29 @@ class _MyAppState extends State<MyApp> {
     } catch (e) {}
   }
 
+  void _setThemeMode(ThemeMode mode) async {
+    setState(() {
+      _themeMode = mode;
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('themeMode', _themeModeToString(mode));
+  }
+
+  ThemeMode _themeModeFromString(String s) {
+    switch (s) {
+      case 'light': return ThemeMode.light;
+      case 'dark': return ThemeMode.dark;
+      default: return ThemeMode.system;
+    }
+  }
+  String _themeModeToString(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light: return 'light';
+      case ThemeMode.dark: return 'dark';
+      default: return 'system';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -114,13 +140,6 @@ class _MyAppState extends State<MyApp> {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.red, brightness: Brightness.light),
-        scaffoldBackgroundColor: kBackgroundColor,
-        appBarTheme: AppBarTheme(
-          backgroundColor: kBackgroundColor,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          surfaceTintColor: Colors.transparent,
-        ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: Colors.red,
           foregroundColor: Colors.white,
@@ -129,49 +148,46 @@ class _MyAppState extends State<MyApp> {
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.red, brightness: Brightness.dark),
-        scaffoldBackgroundColor: kBackgroundColor,
-        appBarTheme: AppBarTheme(
-          backgroundColor: kBackgroundColor,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          surfaceTintColor: Colors.transparent,
-        ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: Colors.red,
           foregroundColor: Colors.white,
         ),
       ),
-      themeMode: ThemeMode.system,
+      themeMode: _themeMode,
       home: _loading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : (_userId == null
               ? LoginPage(onLoginSuccess: _onLoginSuccess)
-              : HomePage(userId: _userId!)),
+              : HomePage(userId: _userId!, themeMode: _themeMode, onThemeChanged: _setThemeMode)),
     );
   }
 }
 
 class HomePage extends StatelessWidget {
   final int userId;
-  const HomePage({super.key, required this.userId});
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeChanged;
+  const HomePage({super.key, required this.userId, required this.themeMode, required this.onThemeChanged});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kBackgroundColor,
+        backgroundColor: AppColors.background(context),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.settings, color: Colors.white),
+          icon: Icon(Icons.settings, color: AppColors.white(context)),
           onPressed: () {
             Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) => const SettingsPage()),
+              MaterialPageRoute(
+                builder: (context) => SettingsPage(themeMode: themeMode, onThemeChanged: onThemeChanged),
+              ),
             );
           },
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.person, color: Colors.white),
+            icon: Icon(Icons.person, color: AppColors.white(context)),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(

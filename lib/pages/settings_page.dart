@@ -1,68 +1,112 @@
 import 'package:flutter/material.dart';
+import '../constants.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeChanged;
+  const SettingsPage({Key? key, required this.themeMode, required this.onThemeChanged}) : super(key: key);
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  ThemeMode? _themeMode;
+  late ThemeMode _selectedMode;
 
   @override
   void initState() {
     super.initState();
-    // Default to system theme
-    _themeMode = ThemeMode.system;
+    _selectedMode = widget.themeMode;
   }
 
-  void _setTheme(ThemeMode mode) {
-    setState(() {
-      _themeMode = mode;
-    });
-    // TODO: Persist theme mode using SharedPreferences or similar if needed
+  @override
+  void didUpdateWidget(covariant SettingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.themeMode != oldWidget.themeMode) {
+      setState(() {
+        _selectedMode = widget.themeMode;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: AppColors.background(context),
+      body: Center(
+        child: Stack(
           children: [
-            const Text('Theme', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            RadioListTile<ThemeMode>(
-              title: const Text('System'),
-              value: ThemeMode.system,
-              groupValue: _themeMode,
-              onChanged: (val) => _setTheme(val!),
+            SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 60.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.card(context),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          IconButton(
+                            icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          Text('Settings',
+                            style: TextStyle(
+                              color: AppColors.white(context),
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Text('Theme', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 16),
+                      _buildThemeRadio(context, 'System', ThemeMode.system),
+                      const SizedBox(height: 8),
+                      _buildThemeRadio(context, 'Light', ThemeMode.light),
+                      const SizedBox(height: 8),
+                      _buildThemeRadio(context, 'Dark', ThemeMode.dark),
+                      const SizedBox(height: 32),
+                      Divider(thickness: 1, height: 1, color: AppColors.white54(context)),
+                      const SizedBox(height: 32),
+                      Text('More settings coming soon...', style: TextStyle(color: AppColors.white54(context))),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            RadioListTile<ThemeMode>(
-              title: const Text('Light'),
-              value: ThemeMode.light,
-              groupValue: _themeMode,
-              onChanged: (val) => _setTheme(val!),
-            ),
-            RadioListTile<ThemeMode>(
-              title: const Text('Dark'),
-              value: ThemeMode.dark,
-              groupValue: _themeMode,
-              onChanged: (val) => _setTheme(val!),
-            ),
-            const SizedBox(height: 32),
-            const Text('More settings coming soon...', style: TextStyle(color: Colors.white70)),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildThemeRadio(BuildContext context, String label, ThemeMode mode) {
+    return RadioListTile<ThemeMode>(
+      title: Text(label, style: TextStyle(color: AppColors.white(context))),
+      value: mode,
+      groupValue: _selectedMode,
+      onChanged: (val) {
+        if (val != null) {
+          setState(() {
+            _selectedMode = val;
+          });
+          widget.onThemeChanged(val);
+        }
+      },
+      activeColor: kRedAccent,
+      tileColor: AppColors.inputFill(context),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
     );
   }
 }

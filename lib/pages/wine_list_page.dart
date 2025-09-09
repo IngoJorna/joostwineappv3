@@ -42,12 +42,17 @@ class _WineListPageState extends State<WineListPage> {
   @override
   void initState() {
     super.initState();
-    // Set navigation bar color to match app background
+    _loadWines();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Set navigation bar color to match app background (safe to use context here)
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      systemNavigationBarColor: kBackgroundColor,
+      systemNavigationBarColor: AppColors.background(context),
       systemNavigationBarIconBrightness: Brightness.light,
     ));
-    _loadWines();
   }
 
   Future<void> _loadWines() async {
@@ -159,7 +164,7 @@ class _WineListPageState extends State<WineListPage> {
       });
     }
     return Scaffold(
-      backgroundColor: kBackgroundColor,
+      backgroundColor: AppColors.background(context),
       body: ListView.builder(
         padding: EdgeInsets.only(top: 0),
         itemCount: filteredWines.length + 2, // +1 for search/filter, +1 for spacing
@@ -186,24 +191,24 @@ class _WineListPageState extends State<WineListPage> {
                             child: TextField(
                               decoration: InputDecoration(
                                 hintText: 'Search...',
-                                prefixIcon: const Icon(Icons.search, color: kWhite70),
+                                prefixIcon: Icon(Icons.search, color: AppColors.white70(context)),
                                 filled: true,
-                                fillColor: kInputFillColor,
+                                fillColor: AppColors.inputFill(context),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(color: kBorderColor, width: 1),
+                                  borderSide: BorderSide(color: AppColors.border(context), width: 1),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(color: kBorderColor, width: 1),
+                                  borderSide: BorderSide(color: AppColors.border(context), width: 1),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(20),
-                                  borderSide: const BorderSide(color: kFocusedBorderColor, width: 1.5),
+                                  borderSide: BorderSide(color: AppColors.focusedBorder(context), width: 1.5),
                                 ),
-                                hintStyle: const TextStyle(color: kWhite70),
+                                hintStyle: TextStyle(color: AppColors.white70(context)),
                               ),
-                              style: const TextStyle(color: kWhite),
+                              style: TextStyle(color: AppColors.white(context)),
                               onChanged: (value) {
                                 setState(() {
                                   _searchQuery = value;
@@ -216,7 +221,7 @@ class _WineListPageState extends State<WineListPage> {
                           Material(
                             color: Colors.transparent,
                             child: IconButton(
-                              icon: const Icon(Icons.filter_list, color: kWhite70),
+                              icon: Icon(Icons.filter_list, color: AppColors.white70(context)),
                               tooltip: 'Filter',
                               onPressed: () => _showFilterDialog(context),
                             ),
@@ -235,7 +240,7 @@ class _WineListPageState extends State<WineListPage> {
             Color iconColor;
             switch (wine.kind.toLowerCase()) {
               case 'white':
-                iconColor = kWhite;
+                iconColor = AppColors.white(context);
                 break;
               case 'rose':
               case 'rosé':
@@ -258,8 +263,8 @@ class _WineListPageState extends State<WineListPage> {
                         final shareText = '${wine.name} (${wine.year})\n${wine.kind} - ${wine.type}\n${wine.winery}, ${wine.region}, ${wine.country}';
                         await Share.share(shareText);
                       },
-                      backgroundColor: kInputFillColor,
-                      foregroundColor: kWhite,
+                      backgroundColor: AppColors.inputFill(context),
+                      foregroundColor: AppColors.white(context),
                       icon: Icons.share,
                       label: 'Share',
                       borderRadius: BorderRadius.circular(16),
@@ -269,12 +274,12 @@ class _WineListPageState extends State<WineListPage> {
                         final confirm = await showDialog<bool>(
                           context: context,
                           builder: (context) => AlertDialog(
-                            backgroundColor: kDialogColor,
-                            title: const Text('Delete Wine', style: TextStyle(color: kWhite)),
-                            content: Text('Are you sure you want to delete "${wine.name}"?', style: const TextStyle(color: kWhite70)),
+                            backgroundColor: AppColors.dialog(context),
+                            title: Text('Delete Wine', style: TextStyle(color: AppColors.white(context))),
+                            content: Text('Are you sure you want to delete "${wine.name}"?', style: TextStyle(color: AppColors.white70(context))),
                             actions: [
                               TextButton(
-                                child: const Text('Cancel', style: TextStyle(color: kWhite70)),
+                                child: Text('Cancel', style: TextStyle(color: AppColors.white70(context))),
                                 onPressed: () => Navigator.of(context).pop(false),
                               ),
                               TextButton(
@@ -294,7 +299,7 @@ class _WineListPageState extends State<WineListPage> {
                         }
                       },
                       backgroundColor: kRedAccent,
-                      foregroundColor: kWhite,
+                      foregroundColor: AppColors.white(context),
                       icon: Icons.delete,
                       label: 'Delete',
                       borderRadius: BorderRadius.circular(16),
@@ -340,7 +345,7 @@ class _WineListPageState extends State<WineListPage> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: kDialogColor,
+      backgroundColor: AppColors.dialog(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -361,9 +366,9 @@ class _WineListPageState extends State<WineListPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Filter & Sort Wines', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: kWhite)),
+                    Text('Filter & Sort Wines', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.white(context))),
                     IconButton(
-                      icon: const Icon(Icons.close, color: kWhite),
+                      icon: Icon(Icons.close, color: AppColors.white(context)),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -373,7 +378,7 @@ class _WineListPageState extends State<WineListPage> {
                 _styledDropdown('Type', types, _selectedType, (val) => setState(() => _selectedType = val)),
                 _styledDropdown('Storage', storages, _selectedStorage, (val) => setState(() => _selectedStorage = val)),
                 const SizedBox(height: 16),
-                const Text('Sort by', style: TextStyle(color: kWhite70)),
+                Text('Sort by', style: TextStyle(color: AppColors.white70(context))),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -399,7 +404,7 @@ class _WineListPageState extends State<WineListPage> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Price Range', style: TextStyle(color: kWhite70)),
+                Text('Price Range', style: TextStyle(color: AppColors.white70(context))),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -409,20 +414,20 @@ class _WineListPageState extends State<WineListPage> {
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Min',
-                          labelStyle: const TextStyle(color: kWhite70),
+                          labelStyle: TextStyle(color: AppColors.white70(context)),
                           filled: true,
-                          fillColor: kInputFillColor,
+                          fillColor: AppColors.inputFill(context),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: kBorderColor, width: 1),
+                            borderSide: BorderSide(color: AppColors.border(context), width: 1),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(color: kRedAccent, width: 2),
                           ),
                         ),
-                        style: const TextStyle(color: kWhite),
+                        style: TextStyle(color: AppColors.white(context)),
                         onChanged: (value) {
                           setState(() => _minPrice = double.tryParse(value));
                         },
@@ -435,20 +440,20 @@ class _WineListPageState extends State<WineListPage> {
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Max',
-                          labelStyle: const TextStyle(color: kWhite70),
+                          labelStyle: TextStyle(color: AppColors.white70(context)),
                           filled: true,
-                          fillColor: kInputFillColor,
+                          fillColor: AppColors.inputFill(context),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: kBorderColor, width: 1),
+                            borderSide: BorderSide(color: AppColors.border(context), width: 1),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(color: kRedAccent, width: 2),
                           ),
                         ),
-                        style: const TextStyle(color: kWhite),
+                        style: TextStyle(color: AppColors.white(context)),
                         onChanged: (value) {
                           setState(() => _maxPrice = double.tryParse(value));
                         },
@@ -462,7 +467,7 @@ class _WineListPageState extends State<WineListPage> {
                   child: TextButton(
                     style: TextButton.styleFrom(
                       backgroundColor: kRedAccent,
-                      foregroundColor: kWhite,
+                      foregroundColor: AppColors.white(context),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -496,13 +501,13 @@ class _WineListPageState extends State<WineListPage> {
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Theme(
         data: Theme.of(context).copyWith(
-          canvasColor: kDialogColor,
-          dialogBackgroundColor: kDialogColor,
+          canvasColor: AppColors.dialog(context),
+          dialogBackgroundColor: AppColors.dialog(context),
           splashColor: kRedAccent.withOpacity(0.2),
           highlightColor: kRedAccent.withOpacity(0.1),
-          popupMenuTheme: const PopupMenuThemeData(
-            color: kDialogColor,
-            shape: RoundedRectangleBorder(
+          popupMenuTheme: PopupMenuThemeData(
+            color: AppColors.dialog(context),
+            shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(16)),
             ),
           ),
@@ -512,16 +517,16 @@ class _WineListPageState extends State<WineListPage> {
           isExpanded: true,
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(color: kWhite70, fontWeight: FontWeight.bold),
+            labelStyle: TextStyle(color: AppColors.white70(context), fontWeight: FontWeight.bold),
             filled: true,
-            fillColor: kInputFillColor,
+            fillColor: AppColors.inputFill(context),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: kFocusedBorderColor),
+              borderSide: BorderSide(color: AppColors.focusedBorder(context)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: kBorderColor),
+              borderSide: BorderSide(color: AppColors.border(context)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -529,17 +534,17 @@ class _WineListPageState extends State<WineListPage> {
             ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
-          dropdownColor: kDialogColor,
-          style: const TextStyle(color: kWhite, fontWeight: FontWeight.w600),
-          icon: const Icon(Icons.arrow_drop_down, color: kWhite70),
+          dropdownColor: AppColors.dialog(context),
+          style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.w600),
+          icon: Icon(Icons.arrow_drop_down, color: AppColors.white70(context)),
           items: [
-            const DropdownMenuItem<String?>(
+            DropdownMenuItem<String?>(
               value: null,
-              child: Text('Any', style: TextStyle(color: kWhite54, fontStyle: FontStyle.italic)),
+              child: Text('Any', style: TextStyle(color: AppColors.white54(context), fontStyle: FontStyle.italic)),
             ),
             ...items.map((item) => DropdownMenuItem<String?>(
                   value: item,
-                  child: Text(item, style: const TextStyle(color: kWhite)),
+                  child: Text(item, style: TextStyle(color: AppColors.white(context))),
                 )),
           ],
           onChanged: onChanged,

@@ -20,7 +20,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBackgroundColor,
+      backgroundColor: AppColors.background(context),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -36,7 +36,7 @@ class ProfilePage extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'Username',
-                          style: const TextStyle(color: kWhite70, fontSize: 16),
+                          style: TextStyle(color: AppColors.white70(context), fontSize: 16),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -44,12 +44,12 @@ class ProfilePage extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                         decoration: BoxDecoration(
-                          color: kInputFillColor,
+                          color: AppColors.inputFill(context),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           username,
-                          style: const TextStyle(color: kWhite, fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: AppColors.white(context), fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -63,7 +63,7 @@ class ProfilePage extends StatelessWidget {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: kRedAccent,
-                      foregroundColor: kWhite,
+                      foregroundColor: AppColors.white(context),
                       padding: const EdgeInsets.symmetric(vertical: 18),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),

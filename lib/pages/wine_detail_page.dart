@@ -62,7 +62,7 @@ class _WineDetailPageState extends State<WineDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBackgroundColor,
+      backgroundColor: AppColors.background(context),
       body: Center(
         child: Stack(
           children: [
@@ -71,7 +71,7 @@ class _WineDetailPageState extends State<WineDetailPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 60.0),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: kCardColor,
+                    color: AppColors.card(context),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
@@ -82,15 +82,15 @@ class _WineDetailPageState extends State<WineDetailPage> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                            icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
                             onPressed: () => Navigator.of(context).pop(),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               wine.name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: AppColors.white(context),
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -98,7 +98,7 @@ class _WineDetailPageState extends State<WineDetailPage> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.edit, color: Colors.white),
+                            icon: Icon(Icons.edit, color: AppColors.white(context)),
                             tooltip: 'Edit Wine',
                             onPressed: () => _editWine(context),
                           ),
@@ -126,12 +126,12 @@ class _WineDetailPageState extends State<WineDetailPage> {
                       Center(
                         child: Text(
                           '${wine.year}  •  ${wine.kind}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+                          style: TextStyle(color: AppColors.white70(context), fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: 1.1),
                           textAlign: TextAlign.center,
                         ),
                       ),
                       const SizedBox(height: 24),
-                      Divider(color: Colors.white12, thickness: 1),
+                      Divider(color: AppColors.white54(context), thickness: 1),
                       const SizedBox(height: 24),
                       Row(
                         children: [
@@ -219,8 +219,8 @@ class _WineDetailPageState extends State<WineDetailPage> {
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: i == _currentPage ? kWhite : kWhite.withOpacity(0.4),
-                border: Border.all(color: Colors.white24, width: 1),
+                color: i == _currentPage ? AppColors.white(context) : AppColors.white(context).withOpacity(0.4),
+                border: Border.all(color: AppColors.white54(context), width: 1),
               ),
             )),
           ),
@@ -232,7 +232,7 @@ class _WineDetailPageState extends State<WineDetailPage> {
   Widget _detailTile(String label, String value, {bool large = false}) {
     return Container(
       decoration: BoxDecoration(
-        color: kCardColor,
+        color: AppColors.card(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -249,12 +249,12 @@ class _WineDetailPageState extends State<WineDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: kWhite70, fontSize: large ? 17 : 13, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+          Text(label, style: TextStyle(color: AppColors.white70(context), fontSize: large ? 17 : 13, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
           const SizedBox(height: 8),
           Text(
             value.isEmpty ? '-' : value,
             style: TextStyle(
-              color: kWhite,
+              color: AppColors.white(context),
               fontSize: large ? 22 : 16,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.7,
@@ -292,8 +292,8 @@ class _WineDetailPageState extends State<WineDetailPage> {
         errorBuilder: (context, error, stackTrace) => Container(
           width: width,
           height: height,
-          color: kCardColor,
-          child: const Icon(Icons.broken_image, color: kWhite, size: 40),
+          color: AppColors.card(context),
+          child: Icon(Icons.broken_image, color: AppColors.white(context), size: 40),
         ),
       );
     } else {
@@ -305,8 +305,8 @@ class _WineDetailPageState extends State<WineDetailPage> {
         errorBuilder: (context, error, stackTrace) => Container(
           width: width,
           height: height,
-          color: kCardColor,
-          child: const Icon(Icons.broken_image, color: kWhite, size: 40),
+          color: AppColors.card(context),
+          child: Icon(Icons.broken_image, color: AppColors.white(context), size: 40),
         ),
       );
     }

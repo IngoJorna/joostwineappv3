@@ -26,7 +26,7 @@ class WineCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
-      color: kCardColor,
+      color: AppColors.card(context),
       child: SizedBox(
         height: 90,
         child: Row(
@@ -54,11 +54,11 @@ class WineCard extends StatelessWidget {
                       children: [
                         Text(
                           wine.name,
-                          style: const TextStyle(color: kWhite, fontWeight: FontWeight.bold, fontSize: 18),
+                          style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold, fontSize: 18),
                         ),
                         Text(
                           '${wine.year}',
-                          style: const TextStyle(color: kWhite70, fontSize: 15),
+                          style: TextStyle(color: AppColors.white70(context), fontSize: 15),
                         ),
                       ],
                     ),
@@ -71,16 +71,16 @@ class WineCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.remove, color: kWhite),
+                  icon: Icon(Icons.remove, color: AppColors.white(context)),
                   tooltip: 'Decrease amount',
                   onPressed: wine.amount == 0 ? null : onDecrement,
                 ),
                 Text(
                   '${wine.amount}',
-                  style: const TextStyle(color: kWhite, fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: AppColors.white(context), fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.add, color: kWhite),
+                  icon: Icon(Icons.add, color: AppColors.white(context)),
                   tooltip: 'Increase amount',
                   onPressed: onIncrement,
                 ),

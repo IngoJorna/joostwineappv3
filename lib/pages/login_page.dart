@@ -103,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
 Widget build(BuildContext context) {
   final Duration _animationDuration = const Duration(milliseconds: 400);
   return Scaffold(
-    backgroundColor: kBackgroundColor,
+    backgroundColor: AppColors.background(context),
     body: Center(
       child: SingleChildScrollView(
         child: Padding(
@@ -136,7 +136,7 @@ Widget build(BuildContext context) {
                 duration: _animationDuration,
                 curve: Curves.easeInOut,
                 decoration: BoxDecoration(
-                  color: kDialogColor, // lighter gray card
+                  color: AppColors.dialog(context), // lighter gray card
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
@@ -160,8 +160,8 @@ Widget build(BuildContext context) {
                         Text(
                           _showRegister ? 'Register' : 'Login',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.white(context),
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
                           ),
@@ -169,12 +169,12 @@ Widget build(BuildContext context) {
                         const SizedBox(height: 28),
                         TextFormField(
                           controller: _usernameController,
-                          style: const TextStyle(color: kWhite),
+                          style: TextStyle(color: AppColors.white(context)),
                           decoration: InputDecoration(
                             hintText: 'Username',
-                            hintStyle: const TextStyle(color: kWhite54),
+                            hintStyle: TextStyle(color: AppColors.white54(context)),
                             filled: true,
-                            fillColor: kInputFillColor, // lighter input
+                            fillColor: AppColors.inputFill(context), // lighter input
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
@@ -186,19 +186,19 @@ Widget build(BuildContext context) {
                         TextFormField(
                           controller: _passwordController,
                           obscureText: !_showPassword,
-                          style: const TextStyle(color: kWhite),
+                          style: TextStyle(color: AppColors.white(context)),
                           decoration: InputDecoration(
                             hintText: 'Password',
-                            hintStyle: const TextStyle(color: kWhite54),
+                            hintStyle: TextStyle(color: AppColors.white54(context)),
                             filled: true,
-                            fillColor: kInputFillColor, // lighter input
+                            fillColor: AppColors.inputFill(context), // lighter input
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
                             ),
                             contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
                             suffixIcon: IconButton(
-                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility, color: kWhite54),
+                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility, color: AppColors.white54(context)),
                               onPressed: () {
                                 setState(() {
                                   _showPassword = !_showPassword;
@@ -213,7 +213,7 @@ Widget build(BuildContext context) {
                             padding: const EdgeInsets.only(left: 4.0, bottom: 8.0),
                             child: Text(
                               'Password must be at least 8 characters, contain a number, a lowercase and uppercase letter.',
-                              style: const TextStyle(color: Colors.white54, fontSize: 13),
+                              style: TextStyle(color: AppColors.white54(context), fontSize: 13),
                             ),
                           ),
                         ],
@@ -228,13 +228,13 @@ Widget build(BuildContext context) {
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: kRedAccent,
-                              foregroundColor: kWhite,
+                              foregroundColor: AppColors.white(context),
                               padding: const EdgeInsets.symmetric(vertical: 18),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                             onPressed: _isLoading ? null : (_showRegister ? _register : _login),
                             child: _isLoading
-                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: kWhite, strokeWidth: 2))
+                                ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.white(context), strokeWidth: 2))
                                 : Text(_showRegister ? 'Register' : 'Login', style: const TextStyle(fontSize: 18)),
                           ),
                         ),
@@ -251,8 +251,8 @@ Widget build(BuildContext context) {
                           child: Text(
                             _showRegister ? 'Back to Login' : 'Register Here',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: kWhite54,
+                            style: TextStyle(
+                              color: AppColors.white54(context),
                               fontSize: 14,
                               decoration: TextDecoration.underline,
                             ),
