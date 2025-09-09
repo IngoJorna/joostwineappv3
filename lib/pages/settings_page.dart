@@ -33,23 +33,24 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background(context),
-      body: Center(
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 60.0),
-                child: Container(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Top block: Header
+                Container(
                   decoration: BoxDecoration(
                     color: AppColors.card(context),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           IconButton(
                             icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
@@ -58,7 +59,8 @@ class _SettingsPageState extends State<SettingsPage> {
                             },
                           ),
                           const SizedBox(width: 8),
-                          Text('Settings',
+                          Text(
+                            'Settings',
                             style: TextStyle(
                               color: AppColors.white(context),
                               fontSize: 28,
@@ -67,24 +69,41 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 20),
-                      Text('Theme', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
+                      // You can add an optional icon or action here if needed
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 32),
+                // Second block: Theme options
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.card(context),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Theme',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.white(context),
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
                       const SizedBox(height: 16),
                       _buildThemeRadio(context, 'System', ThemeMode.system),
                       const SizedBox(height: 8),
                       _buildThemeRadio(context, 'Light', ThemeMode.light),
                       const SizedBox(height: 8),
                       _buildThemeRadio(context, 'Dark', ThemeMode.dark),
-                      const SizedBox(height: 32),
-                      Divider(thickness: 1, height: 1, color: AppColors.white54(context)),
-                      const SizedBox(height: 32),
-                      Text('More settings coming soon...', style: TextStyle(color: AppColors.white54(context))),
                     ],
                   ),
                 ),
-              ),
+                const SizedBox(height: 32),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
