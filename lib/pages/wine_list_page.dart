@@ -160,162 +160,161 @@ class _WineListPageState extends State<WineListPage> {
     }
     return Scaffold(
       backgroundColor: kBackgroundColor,
-      body: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.only(
-              left: 0,
-              top: MediaQuery.of(context).padding.top + 20,
-              right: 16,
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                double maxWidth = 500;
-                double width = constraints.maxWidth < maxWidth ? constraints.maxWidth : maxWidth;
-                return Center(
-                  child: SizedBox(
-                    width: width,
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 20),
-                        Expanded(
-                          child: TextField(
-                            decoration: InputDecoration(
-                              hintText: 'Search...',
-                              prefixIcon: const Icon(Icons.search, color: kWhite70),
-                              filled: true,
-                              fillColor: kInputFillColor,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                                borderSide: const BorderSide(color: kBorderColor, width: 1),
+      body: ListView.builder(
+        padding: EdgeInsets.only(top: 0),
+        itemCount: filteredWines.length + 2, // +1 for search/filter, +1 for spacing
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            // Search bar and filter button
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 0,
+                top: MediaQuery.of(context).padding.top + 20,
+                right: 16,
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  double maxWidth = 500;
+                  double width = constraints.maxWidth < maxWidth ? constraints.maxWidth : maxWidth;
+                  return Center(
+                    child: SizedBox(
+                      width: width,
+                      child: Row(
+                        children: [
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: TextField(
+                              decoration: InputDecoration(
+                                hintText: 'Search...',
+                                prefixIcon: const Icon(Icons.search, color: kWhite70),
+                                filled: true,
+                                fillColor: kInputFillColor,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  borderSide: const BorderSide(color: kBorderColor, width: 1),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  borderSide: const BorderSide(color: kBorderColor, width: 1),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  borderSide: const BorderSide(color: kFocusedBorderColor, width: 1.5),
+                                ),
+                                hintStyle: const TextStyle(color: kWhite70),
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                                borderSide: const BorderSide(color: kBorderColor, width: 1),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                                borderSide: const BorderSide(color: kFocusedBorderColor, width: 1.5),
-                              ),
-                              hintStyle: const TextStyle(color: kWhite70),
+                              style: const TextStyle(color: kWhite),
+                              onChanged: (value) {
+                                setState(() {
+                                  _searchQuery = value;
+                                });
+                              },
                             ),
-                            style: const TextStyle(color: kWhite),
-                            onChanged: (value) {
-                              setState(() {
-                                _searchQuery = value;
-                              });
-                            },
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        const SizedBox(width: 8),
-                        Material(
-                          color: Colors.transparent,
-                          child: IconButton(
-                            icon: const Icon(Icons.filter_list, color: kWhite70),
-                            tooltip: 'Filter',
-                            onPressed: () => _showFilterDialog(context),
+                          const SizedBox(width: 8),
+                          const SizedBox(width: 8),
+                          Material(
+                            color: Colors.transparent,
+                            child: IconButton(
+                              icon: const Icon(Icons.filter_list, color: kWhite70),
+                              tooltip: 'Filter',
+                              onPressed: () => _showFilterDialog(context),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-          SizedBox(height: 4),
-          Expanded(
-            child: ListView.builder(
-              padding: EdgeInsets.only(top: 0),
-              itemCount: filteredWines.length,
-              itemBuilder: (context, index) {
-                final wine = filteredWines[index];
-                Color iconColor;
-                switch (wine.kind.toLowerCase()) {
-                  case 'white':
-                    iconColor = kWhite;
-                    break;
-                  case 'rose':
-                  case 'rosé':
-                    iconColor = kPinkAccent;
-                    break;
-                  case 'red':
-                  default:
-                    iconColor = kRedAccent;
-                }
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: Slidable(
-                    key: ValueKey(wine.id),
-                    endActionPane: ActionPane(
-                      motion: const DrawerMotion(),
-                      extentRatio: 0.45,
-                      children: [
-                        SlidableAction(
-                          onPressed: (context) async {
-                            final shareText = '${wine.name} (${wine.year})\n${wine.kind} - ${wine.type}\n${wine.winery}, ${wine.region}, ${wine.country}';
-                            await Share.share(shareText);
-                          },
-                          backgroundColor: kInputFillColor,
-                          foregroundColor: kWhite,
-                          icon: Icons.share,
-                          label: 'Share',
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        SlidableAction(
-                          onPressed: (context) async {
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                backgroundColor: kDialogColor,
-                                title: const Text('Delete Wine', style: TextStyle(color: kWhite)),
-                                content: Text('Are you sure you want to delete "${wine.name}"?', style: const TextStyle(color: kWhite70)),
-                                actions: [
-                                  TextButton(
-                                    child: const Text('Cancel', style: TextStyle(color: kWhite70)),
-                                    onPressed: () => Navigator.of(context).pop(false),
-                                  ),
-                                  TextButton(
-                                    child: const Text('Delete', style: TextStyle(color: kRedAccent)),
-                                    onPressed: () => Navigator.of(context).pop(true),
-                                  ),
-                                ],
+                  );
+                },
+              ),
+            );
+          } else if (index == 1) {
+            return const SizedBox(height: 4);
+          } else {
+            final wine = filteredWines[index - 2];
+            Color iconColor;
+            switch (wine.kind.toLowerCase()) {
+              case 'white':
+                iconColor = kWhite;
+                break;
+              case 'rose':
+              case 'rosé':
+                iconColor = kPinkAccent;
+                break;
+              case 'red':
+              default:
+                iconColor = kRedAccent;
+            }
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Slidable(
+                key: ValueKey(wine.id),
+                endActionPane: ActionPane(
+                  motion: const DrawerMotion(),
+                  extentRatio: 0.45,
+                  children: [
+                    SlidableAction(
+                      onPressed: (context) async {
+                        final shareText = '${wine.name} (${wine.year})\n${wine.kind} - ${wine.type}\n${wine.winery}, ${wine.region}, ${wine.country}';
+                        await Share.share(shareText);
+                      },
+                      backgroundColor: kInputFillColor,
+                      foregroundColor: kWhite,
+                      icon: Icons.share,
+                      label: 'Share',
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    SlidableAction(
+                      onPressed: (context) async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            backgroundColor: kDialogColor,
+                            title: const Text('Delete Wine', style: TextStyle(color: kWhite)),
+                            content: Text('Are you sure you want to delete "${wine.name}"?', style: const TextStyle(color: kWhite70)),
+                            actions: [
+                              TextButton(
+                                child: const Text('Cancel', style: TextStyle(color: kWhite70)),
+                                onPressed: () => Navigator.of(context).pop(false),
                               ),
-                            );
-                            if (confirm == true && wine.id != null) {
-                              try {
-                                await WineDatabase.deleteWine(wine.id!);
-                                await _loadWines();
-                              } catch (e) {
-                                _showError('Failed to delete wine.');
-                              }
-                            }
-                          },
-                          backgroundColor: kRedAccent,
-                          foregroundColor: kWhite,
-                          icon: Icons.delete,
-                          label: 'Delete',
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ],
-                    ),
-                    child: WineCard(
-                      wine: wine,
-                      iconColor: iconColor,
-                      onDecrement: () {
-                        _updateWineAmount(wine, wine.amount - 1);
+                              TextButton(
+                                child: const Text('Delete', style: TextStyle(color: kRedAccent)),
+                                onPressed: () => Navigator.of(context).pop(true),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirm == true && wine.id != null) {
+                          try {
+                            await WineDatabase.deleteWine(wine.id!);
+                            await _loadWines();
+                          } catch (e) {
+                            _showError('Failed to delete wine.');
+                          }
+                        }
                       },
-                      onIncrement: () {
-                        _updateWineAmount(wine, wine.amount + 1);
-                      },
+                      backgroundColor: kRedAccent,
+                      foregroundColor: kWhite,
+                      icon: Icons.delete,
+                      label: 'Delete',
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+                  ],
+                ),
+                child: WineCard(
+                  wine: wine,
+                  iconColor: iconColor,
+                  onDecrement: () {
+                    _updateWineAmount(wine, wine.amount - 1);
+                  },
+                  onIncrement: () {
+                    _updateWineAmount(wine, wine.amount + 1);
+                  },
+                ),
+              ),
+            );
+          }
+        },
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
