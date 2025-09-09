@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-// import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import '../db/wine_database.dart';
 import 'wine_detail_page.dart';
 import 'add_wine_page.dart';
@@ -211,71 +213,151 @@ class _WineListPageState extends State<WineListPage> {
                   duration: Duration(milliseconds: 400 + index * 50),
                   curve: Curves.easeInOut,
                   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: 1),
-                    duration: Duration(milliseconds: 500 + index * 50),
-                    builder: (context, value, child) {
-                      return Opacity(
-                        opacity: value,
-                        child: Transform.translate(
-                          offset: Offset(0, (1 - value) * 30),
-                          child: child,
+                  child: Slidable(
+                    key: ValueKey(wine.id),
+                    endActionPane: ActionPane(
+                      motion: const DrawerMotion(),
+                      extentRatio: 0.45,
+                      children: [
+                        SlidableAction(
+                          onPressed: (context) async {
+                            final shareText = '${wine.name} (${wine.year})\n${wine.kind} - ${wine.type}\n${wine.winery}, ${wine.region}, ${wine.country}';
+                            await Share.share(shareText);
+                          },
+                          backgroundColor: const Color(0xFF353535),
+                          foregroundColor: Colors.white,
+                          icon: Icons.share,
+                          label: 'Share',
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                      );
-                    },
-                    child: Card(
-                      elevation: 4,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      color: const Color(0xFF2C2C2C),
-                      child: SizedBox(
-                        height: 90,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(20),
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => WineDetailPage(wine: wine),
-                                    ),
-                                  );
-                                },
-                                child: Row(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 12.0),
-                                      child: Icon(Icons.wine_bar, color: iconColor, size: 40),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          wine.name,
-                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
-                                        ),
-                                        Text(
-                                          '${wine.year}',
-                                          style: const TextStyle(color: Colors.white70, fontSize: 15),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(width: 16),
-                                  ],
+                        SlidableAction(
+                          onPressed: (context) async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                backgroundColor: const Color(0xFF232323),
+                                title: const Text('Delete Wine', style: TextStyle(color: Colors.white)),
+                                content: Text('Are you sure you want to delete "${wine.name}"?', style: const TextStyle(color: Colors.white70)),
+                                actions: [
+                                  TextButton(
+                                    child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+                                    onPressed: () => Navigator.of(context).pop(false),
+                                  ),
+                                  TextButton(
+                                    child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+                                    onPressed: () => Navigator.of(context).pop(true),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true && wine.id != null) {
+                              await WineDatabase.deleteWine(wine.id!);
+                              await _loadWines();
+                            }
+                          },
+                          backgroundColor: Colors.redAccent,
+                          foregroundColor: Colors.white,
+                          icon: Icons.delete,
+                          label: 'Delete',
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ],
+                    ),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0, end: 1),
+                      duration: Duration(milliseconds: 500 + index * 50),
+                      builder: (context, value, child) {
+                        return Opacity(
+                          opacity: value,
+                          child: Transform.translate(
+                            offset: Offset(0, (1 - value) * 30),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Card(
+                        elevation: 4,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        color: const Color(0xFF2C2C2C),
+                        child: SizedBox(
+                          height: 90,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(20),
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => WineDetailPage(wine: wine),
+                                      ),
+                                    );
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 12.0),
+                                        child: Icon(Icons.wine_bar, color: iconColor, size: 40),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            wine.name,
+                                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                                          ),
+                                          Text(
+                                            '${wine.year}',
+                                            style: const TextStyle(color: Colors.white70, fontSize: 15),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(width: 16),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.remove, color: Colors.white),
-                                  onPressed: () async {
-                                    if (wine.amount > 0) {
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.remove, color: Colors.white),
+                                    onPressed: () async {
+                                      if (wine.amount > 0) {
+                                        final updatedWine = Wine(
+                                          id: wine.id,
+                                          userId: wine.userId,
+                                          name: wine.name,
+                                          year: wine.year,
+                                          price: wine.price,
+                                          kind: wine.kind,
+                                          type: wine.type,
+                                          winery: wine.winery,
+                                          grape: wine.grape,
+                                          region: wine.region,
+                                          country: wine.country,
+                                          storage: wine.storage,
+                                          amount: wine.amount - 1,
+                                          comment: wine.comment,
+                                          imageFront: wine.imageFront,
+                                          imageBack: wine.imageBack,
+                                        );
+                                        await WineDatabase.updateWineAmount(updatedWine);
+                                        await _loadWines();
+                                      }
+                                    },
+                                  ),
+                                  Text(
+                                    '${wine.amount}',
+                                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.add, color: Colors.white),
+                                    onPressed: () async {
                                       final updatedWine = Wine(
                                         id: wine.id,
                                         userId: wine.userId,
@@ -289,53 +371,24 @@ class _WineListPageState extends State<WineListPage> {
                                         region: wine.region,
                                         country: wine.country,
                                         storage: wine.storage,
-                                        amount: wine.amount - 1,
+                                        amount: wine.amount + 1,
                                         comment: wine.comment,
                                         imageFront: wine.imageFront,
                                         imageBack: wine.imageBack,
                                       );
                                       await WineDatabase.updateWineAmount(updatedWine);
                                       await _loadWines();
-                                    }
-                                  },
-                                ),
-                                Text(
-                                  '${wine.amount}',
-                                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.add, color: Colors.white),
-                                  onPressed: () async {
-                                    final updatedWine = Wine(
-                                      id: wine.id,
-                                      userId: wine.userId,
-                                      name: wine.name,
-                                      year: wine.year,
-                                      price: wine.price,
-                                      kind: wine.kind,
-                                      type: wine.type,
-                                      winery: wine.winery,
-                                      grape: wine.grape,
-                                      region: wine.region,
-                                      country: wine.country,
-                                      storage: wine.storage,
-                                      amount: wine.amount + 1,
-                                      comment: wine.comment,
-                                      imageFront: wine.imageFront,
-                                      imageBack: wine.imageBack,
-                                    );
-                                    await WineDatabase.updateWineAmount(updatedWine);
-                                    await _loadWines();
-                                  },
-                                ),
-                              ],
-                            ),
-                          ],
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ); // End AnimatedContainer and return
+                );
               }, // End itemBuilder
             ), // End ListView.builder
           ), // End Expanded

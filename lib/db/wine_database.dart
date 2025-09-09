@@ -110,6 +110,10 @@ class Wine {
 }
 
 class WineDatabase {
+  static Future<void> deleteWine(int id) async {
+    final db = await database;
+    await db.delete('wines', where: 'id = ?', whereArgs: [id]);
+  }
   static Future<void> updateWine(Wine wine) async {
     final db = await database;
     await db.update(
