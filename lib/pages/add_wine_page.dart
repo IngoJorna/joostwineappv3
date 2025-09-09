@@ -69,25 +69,25 @@ class _AddWinePageState extends State<AddWinePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background(context),
-      body: Center(
+      body: SafeArea(
         child: Stack(
           children: [
             SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 60.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.card(context),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Top block: Header
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.card(context),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                        child: Row(
                           children: [
                             IconButton(
                               icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
@@ -109,62 +109,87 @@ class _AddWinePageState extends State<AddWinePage> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 20),
-                        _buildTextField('Name', initialValue: _name, onChanged: (v) => _name = v, validator: (v) => v == null || v.isEmpty ? 'Required' : null),
-                        const SizedBox(height: 16),
-                        _buildTextField('Year',
-                          initialValue: _year.toString(),
-                          keyboardType: TextInputType.number,
-                          onChanged: (v) => _year = int.tryParse(v) ?? _year,
-                          validator: (v) => v == null || v.isEmpty ? 'Required' : null),
-                        const SizedBox(height: 16),
-                        _buildDropdownField('Kind', _kind, ['Red', 'White', 'Rosé'], (v) => setState(() => _kind = v)),
-                        const SizedBox(height: 16),
-                        _buildDropdownField('Type', _type.isEmpty ? 'Standard' : _type, ['Standard', 'Dessert', 'Sparkling'], (v) => setState(() => _type = v)),
-                        const SizedBox(height: 16),
-                        _buildTextField('Winery', initialValue: _winery, onChanged: (v) => _winery = v),
-                        const SizedBox(height: 16),
-                        _buildTextField('Grape', initialValue: _grape, onChanged: (v) => _grape = v),
-                        const SizedBox(height: 16),
-                        _buildTextField('Region', initialValue: _region, onChanged: (v) => _region = v),
-                        const SizedBox(height: 16),
-                        _buildTextField('Country', initialValue: _country, onChanged: (v) => _country = v),
-                        const SizedBox(height: 16),
-                        _buildDropdownField('Storage', _storage.isEmpty ? 'Standard' : _storage, ['Standard', 'Preserve', 'Archive'], (v) => setState(() => _storage = v)),
-                        const SizedBox(height: 16),
-                        _buildTextField('Amount',
-                          initialValue: _amount.toString(),
-                          keyboardType: TextInputType.number,
-                          onChanged: (v) => _amount = int.tryParse(v) ?? 1,
-                          validator: (v) => v == null || v.isEmpty ? 'Required' : null),
-                        const SizedBox(height: 16),
-                        _buildTextField('Price (€)',
-                          initialValue: _price.toString(),
-                          keyboardType: TextInputType.number,
-                          onChanged: (v) => _price = double.tryParse(v) ?? 0.0),
-                        const SizedBox(height: 24),
-                        Divider(thickness: 1, height: 1, color: AppColors.white54(context)),
-                        const SizedBox(height: 24),
-                        Text('Images', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 16),
-                        Row(
+                      ),
+                      const SizedBox(height: 32),
+                      // Second block: Required fields
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.card(context),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(child: _buildImagePicker('Front', _imageFrontFile, Icons.photo_camera_front, (file) => setState(() => _imageFrontFile = file))),
-                            const SizedBox(width: 16),
-                            Expanded(child: _buildImagePicker('Back', _imageBackFile, Icons.photo_camera_back, (file) => setState(() => _imageBackFile = file))),
+                            _buildTextField('Name', initialValue: _name, onChanged: (v) => _name = v, validator: (v) => v == null || v.isEmpty ? 'Required' : null),
+                            const SizedBox(height: 16),
+                            _buildTextField('Year',
+                              initialValue: _year.toString(),
+                              keyboardType: TextInputType.number,
+                              onChanged: (v) => _year = int.tryParse(v) ?? _year,
+                              validator: (v) => v == null || v.isEmpty ? 'Required' : null),
+                            const SizedBox(height: 16),
+                            _buildDropdownField('Kind', _kind, ['Red', 'White', 'Rosé'], (v) => setState(() => _kind = v)),
+                            const SizedBox(height: 16),
+                            _buildTextField('Amount',
+                              initialValue: _amount.toString(),
+                              keyboardType: TextInputType.number,
+                              onChanged: (v) => _amount = int.tryParse(v) ?? 1,
+                              validator: (v) => v == null || v.isEmpty ? 'Required' : null),
                           ],
                         ),
-                        const SizedBox(height: 24),
-                        Text('Comment', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 16),
-                        _buildTextField('Comment',
-                          initialValue: _comment,
-                          maxLines: 4,
-                          onChanged: (v) => _comment = v),
-                        const SizedBox(height: 32),
-                        // Removed the original save/update button from the form
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 32),
+                      // Third block: Other fields
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.card(context),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildDropdownField('Type', _type.isEmpty ? 'Standard' : _type, ['Standard', 'Dessert', 'Sparkling'], (v) => setState(() => _type = v)),
+                            const SizedBox(height: 16),
+                            _buildTextField('Winery', initialValue: _winery, onChanged: (v) => _winery = v),
+                            const SizedBox(height: 16),
+                            _buildTextField('Grape', initialValue: _grape, onChanged: (v) => _grape = v),
+                            const SizedBox(height: 16),
+                            _buildTextField('Region', initialValue: _region, onChanged: (v) => _region = v),
+                            const SizedBox(height: 16),
+                            _buildTextField('Country', initialValue: _country, onChanged: (v) => _country = v),
+                            const SizedBox(height: 16),
+                            _buildDropdownField('Storage', _storage.isEmpty ? 'Standard' : _storage, ['Standard', 'Preserve', 'Archive'], (v) => setState(() => _storage = v)),
+                            const SizedBox(height: 16),
+                            _buildTextField('Price (€)',
+                              initialValue: _price.toString(),
+                              keyboardType: TextInputType.number,
+                              onChanged: (v) => _price = double.tryParse(v) ?? 0.0),
+                            const SizedBox(height: 24),
+                            Divider(thickness: 1, height: 1, color: AppColors.white54(context)),
+                            const SizedBox(height: 24),
+                            Text('Images', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                Expanded(child: _buildImagePicker('Front', _imageFrontFile, Icons.photo_camera_front, (file) => setState(() => _imageFrontFile = file))),
+                                const SizedBox(width: 16),
+                                Expanded(child: _buildImagePicker('Back', _imageBackFile, Icons.photo_camera_back, (file) => setState(() => _imageBackFile = file))),
+                              ],
+                            ),
+                            const SizedBox(height: 24),
+                            Text('Comment', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 16),
+                            _buildTextField('Comment',
+                              initialValue: _comment,
+                              maxLines: 4,
+                              onChanged: (v) => _comment = v),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 80), // Space for sticky button
+                    ],
                   ),
                 ),
               ),
