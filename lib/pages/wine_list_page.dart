@@ -335,9 +335,9 @@ class _WineListPageState extends State<WineListPage> {
   }
 
   void _showFilterDialog(BuildContext context) {
-    final kinds = _wines.map((w) => w.kind).toSet().toList()..sort();
-    final types = _wines.map((w) => w.type).toSet().toList()..sort();
-    final storages = _wines.map((w) => w.storage).toSet().toList()..sort();
+  final kinds = ['Red', 'White', 'Rosé'];
+  final types = ['Standard', 'Dessert', 'Sparkling'];
+  final storages = ['Standard', 'Preserve', 'Archive'];
 
     showModalBottomSheet(
       context: context,
@@ -414,6 +414,14 @@ class _WineListPageState extends State<WineListPage> {
                           filled: true,
                           fillColor: kInputFillColor,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: kBorderColor, width: 1),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: kRedAccent, width: 2),
+                          ),
                         ),
                         style: const TextStyle(color: kWhite),
                         onChanged: (value) {
@@ -432,6 +440,14 @@ class _WineListPageState extends State<WineListPage> {
                           filled: true,
                           fillColor: kInputFillColor,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: kBorderColor, width: 1),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: kRedAccent, width: 2),
+                          ),
                         ),
                         style: const TextStyle(color: kWhite),
                         onChanged: (value) {
