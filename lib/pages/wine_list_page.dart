@@ -200,6 +200,7 @@ class _WineListPageState extends State<WineListPage> {
                     iconColor = Colors.white;
                     break;
                   case 'rose':
+                  case 'rosé':
                     iconColor = Colors.pinkAccent;
                     break;
                   case 'red':
