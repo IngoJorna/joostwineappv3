@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../constants.dart';
 import 'dart:io';
 
 class FullScreenImagePage extends StatefulWidget {
@@ -40,7 +42,7 @@ class _FullScreenImagePageState extends State<FullScreenImagePage> {
     final double width = MediaQuery.of(context).size.width * 0.9;
     final double height = MediaQuery.of(context).size.height * 0.7;
     return Scaffold(
-      backgroundColor: const Color(0xFF181818),
+      backgroundColor: kBackgroundColor,
       body: Stack(
         children: [
           Center(
@@ -65,8 +67,8 @@ class _FullScreenImagePageState extends State<FullScreenImagePage> {
                         errorBuilder: (context, error, stackTrace) => Container(
                           width: width,
                           height: height,
-                          color: Colors.grey[800],
-                          child: const Icon(Icons.broken_image, color: Colors.white),
+                          color: kCardColor,
+                          child: const Icon(Icons.broken_image, color: kWhite),
                         ),
                       );
                   } else {
@@ -78,8 +80,8 @@ class _FullScreenImagePageState extends State<FullScreenImagePage> {
                       errorBuilder: (context, error, stackTrace) => Container(
                         width: width,
                         height: height,
-                        color: Colors.grey[800],
-                        child: const Icon(Icons.broken_image, color: Colors.white),
+                        color: kCardColor,
+                        child: const Icon(Icons.broken_image, color: kWhite),
                       ),
                     );
                   }
@@ -102,7 +104,7 @@ class _FullScreenImagePageState extends State<FullScreenImagePage> {
                     margin: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: i == _currentIndex ? Colors.white : Colors.white.withOpacity(0.4),
+                      color: i == _currentIndex ? kWhite : kWhite.withOpacity(0.4),
                       border: Border.all(color: Colors.white24, width: 1),
                     ),
                   ),
@@ -125,7 +127,7 @@ class _FullScreenImagePageState extends State<FullScreenImagePage> {
                 ],
               ),
               child: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white, size: 32),
+                icon: const Icon(Icons.arrow_back, color: kWhite, size: 32),
                 onPressed: () async {
                   try {
                     Navigator.of(context).pop();

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../db/wine_database.dart';
+
+import '../constants.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
@@ -101,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
 Widget build(BuildContext context) {
   final Duration _animationDuration = const Duration(milliseconds: 400);
   return Scaffold(
-    backgroundColor: const Color(0xFF181818),
+    backgroundColor: kBackgroundColor,
     body: Center(
       child: SingleChildScrollView(
         child: Padding(
@@ -115,7 +117,7 @@ Widget build(BuildContext context) {
                 child: Text(
                   'JoostWineApp',
                   style: TextStyle(
-                    color: Colors.red[400],
+                    color: kRedAccent,
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
@@ -134,7 +136,7 @@ Widget build(BuildContext context) {
                 duration: _animationDuration,
                 curve: Curves.easeInOut,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF232323), // lighter gray card
+                  color: kDialogColor, // lighter gray card
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
@@ -167,12 +169,12 @@ Widget build(BuildContext context) {
                         const SizedBox(height: 28),
                         TextFormField(
                           controller: _usernameController,
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: kWhite),
                           decoration: InputDecoration(
                             hintText: 'Username',
-                            hintStyle: const TextStyle(color: Colors.white54),
+                            hintStyle: const TextStyle(color: kWhite54),
                             filled: true,
-                            fillColor: const Color(0xFF353535), // lighter input
+                            fillColor: kInputFillColor, // lighter input
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
@@ -184,19 +186,19 @@ Widget build(BuildContext context) {
                         TextFormField(
                           controller: _passwordController,
                           obscureText: !_showPassword,
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: kWhite),
                           decoration: InputDecoration(
                             hintText: 'Password',
-                            hintStyle: const TextStyle(color: Colors.white54),
+                            hintStyle: const TextStyle(color: kWhite54),
                             filled: true,
-                            fillColor: const Color(0xFF353535), // lighter input
+                            fillColor: kInputFillColor, // lighter input
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
                             ),
                             contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
                             suffixIcon: IconButton(
-                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility, color: Colors.white54),
+                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility, color: kWhite54),
                               onPressed: () {
                                 setState(() {
                                   _showPassword = !_showPassword;
@@ -219,20 +221,20 @@ Widget build(BuildContext context) {
                         if (_error != null)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12.0),
-                            child: Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 14), textAlign: TextAlign.center),
+                            child: Text(_error!, style: const TextStyle(color: kRedAccent, fontSize: 14), textAlign: TextAlign.center),
                           ),
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red[400],
-                              foregroundColor: Colors.white,
+                              backgroundColor: kRedAccent,
+                              foregroundColor: kWhite,
                               padding: const EdgeInsets.symmetric(vertical: 18),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                             onPressed: _isLoading ? null : (_showRegister ? _register : _login),
                             child: _isLoading
-                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: kWhite, strokeWidth: 2))
                                 : Text(_showRegister ? 'Register' : 'Login', style: const TextStyle(fontSize: 18)),
                           ),
                         ),
@@ -250,7 +252,7 @@ Widget build(BuildContext context) {
                             _showRegister ? 'Back to Login' : 'Register Here',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              color: Colors.grey,
+                              color: kWhite54,
                               fontSize: 14,
                               decoration: TextDecoration.underline,
                             ),

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-// import '../db/wine_database.dart'; // Removed duplicate import
-
+import '../constants.dart';
 import '../db/wine_database.dart';
 
 class AddWinePage extends StatefulWidget {
@@ -69,7 +68,7 @@ class _AddWinePageState extends State<AddWinePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF181818),
+      backgroundColor: kBackgroundColor,
       body: Center(
         child: Stack(
           children: [
@@ -78,7 +77,7 @@ class _AddWinePageState extends State<AddWinePage> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 60.0),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2C2C2C),
+                    color: kCardColor,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
@@ -91,7 +90,7 @@ class _AddWinePageState extends State<AddWinePage> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.arrow_back, color: Colors.white),
+                              icon: const Icon(Icons.arrow_back, color: kWhite),
                               onPressed: () async {
                                 try {
                                   Navigator.of(context).pop();
@@ -103,7 +102,7 @@ class _AddWinePageState extends State<AddWinePage> {
                             const SizedBox(width: 8),
                             Text(widget.wineToEdit != null ? 'Edit Wine' : 'Add Wine',
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: kWhite,
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -146,7 +145,7 @@ class _AddWinePageState extends State<AddWinePage> {
                         const SizedBox(height: 24),
                         Divider(thickness: 1, height: 1, color: Colors.white12),
                         const SizedBox(height: 24),
-                        Text('Images', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                        Text('Images', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: kWhite, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 16),
                         Row(
                           children: [
@@ -156,7 +155,7 @@ class _AddWinePageState extends State<AddWinePage> {
                           ],
                         ),
                         const SizedBox(height: 24),
-                        Text('Comment', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                        Text('Comment', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: kWhite, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 16),
                         _buildTextField('Comment',
                           initialValue: _comment,
@@ -180,11 +179,11 @@ class _AddWinePageState extends State<AddWinePage> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    icon: const Icon(Icons.save, color: Colors.white),
-                    label: Text(widget.wineToEdit != null ? 'Update' : 'Save', style: const TextStyle(color: Colors.white)),
+                    icon: const Icon(Icons.save, color: kWhite),
+                    label: Text(widget.wineToEdit != null ? 'Update' : 'Save', style: const TextStyle(color: kWhite)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
+                      backgroundColor: kRedAccent,
+                      foregroundColor: kWhite,
                       padding: const EdgeInsets.symmetric(vertical: 18),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 8,
@@ -238,12 +237,12 @@ class _AddWinePageState extends State<AddWinePage> {
         initialValue: initialValue,
         keyboardType: keyboardType,
         maxLines: maxLines,
-        style: const TextStyle(color: Colors.white),
+        style: const TextStyle(color: kWhite),
         decoration: InputDecoration(
           hintText: label,
-          hintStyle: const TextStyle(color: Colors.white54),
+          hintStyle: const TextStyle(color: kWhite54),
           filled: true,
-          fillColor: const Color(0xFF222222),
+          fillColor: kInputFillColor,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide.none,
@@ -259,19 +258,19 @@ class _AddWinePageState extends State<AddWinePage> {
       return DropdownButtonFormField<String>(
         decoration: InputDecoration(
           hintText: label,
-          hintStyle: const TextStyle(color: Colors.white54),
+          hintStyle: const TextStyle(color: kWhite54),
           filled: true,
-          fillColor: const Color(0xFF222222),
+          fillColor: kInputFillColor,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide.none,
           ),
           contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
         ),
-        dropdownColor: const Color(0xFF222222),
-        style: const TextStyle(color: Colors.white),
+        dropdownColor: kInputFillColor,
+        style: const TextStyle(color: kWhite),
         value: value,
-        items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(color: Colors.white)))).toList(),
+        items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(color: kWhite)))).toList(),
         onChanged: (v) { if (v != null) onChanged(v); },
         borderRadius: BorderRadius.circular(16),
       );
@@ -297,7 +296,7 @@ class _AddWinePageState extends State<AddWinePage> {
                 ? Container(
                     height: 100,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF222222),
+                      color: kInputFillColor,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.white24),
                     ),
@@ -305,9 +304,9 @@ class _AddWinePageState extends State<AddWinePage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icon, size: 32, color: Colors.white54),
+                          Icon(icon, size: 32, color: kWhite54),
                           const SizedBox(height: 8),
-                          Text('Add $label Image', style: const TextStyle(color: Colors.white54)),
+                          Text('Add $label Image', style: const TextStyle(color: kWhite54)),
                         ],
                       ),
                     ),
@@ -318,7 +317,7 @@ class _AddWinePageState extends State<AddWinePage> {
                   ),
           ),
           const SizedBox(height: 8),
-          Text(label, style: const TextStyle(color: Colors.white54)),
+          Text(label, style: const TextStyle(color: kWhite54)),
         ],
       );
     }

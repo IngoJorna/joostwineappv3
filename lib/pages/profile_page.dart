@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants.dart';
 
 class ProfilePage extends StatelessWidget {
 
@@ -19,7 +20,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF181818),
+      backgroundColor: kBackgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -30,13 +31,12 @@ class ProfilePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 48),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 64),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'Username',
-                          style: const TextStyle(color: Colors.white70, fontSize: 16),
+                          style: const TextStyle(color: kWhite70, fontSize: 16),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -44,12 +44,12 @@ class ProfilePage extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF353535),
+                          color: kInputFillColor,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           username,
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          style: const TextStyle(color: kWhite, fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -62,8 +62,8 @@ class ProfilePage extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
+                      backgroundColor: kRedAccent,
+                      foregroundColor: kWhite,
                       padding: const EdgeInsets.symmetric(vertical: 18),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),

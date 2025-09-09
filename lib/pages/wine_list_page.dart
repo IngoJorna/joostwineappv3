@@ -5,6 +5,9 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import '../db/wine_database.dart';
 import 'wine_detail_page.dart';
 import 'add_wine_page.dart';
+import 'wine_card.dart';
+
+import '../constants.dart';
 
 class WineListPage extends StatefulWidget {
   final int userId;
@@ -15,14 +18,18 @@ class WineListPage extends StatefulWidget {
 }
 
 class _WineListPageState extends State<WineListPage> {
-
-  void _showError(String message) {
+  void _showError(String message, [Object? error]) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
     }
+    if (error != null) {
+      // ignore: avoid_print
+      print('Error: $message\n$error');
+    }
   }
+
   List<Wine> _wines = [];
   String _searchQuery = '';
   // Filter state
@@ -37,7 +44,7 @@ class _WineListPageState extends State<WineListPage> {
     super.initState();
     // Set navigation bar color to match app background
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      systemNavigationBarColor: Color(0xFF181818),
+      systemNavigationBarColor: kBackgroundColor,
       systemNavigationBarIconBrightness: Brightness.light,
     ));
     _loadWines();
@@ -50,33 +57,35 @@ class _WineListPageState extends State<WineListPage> {
         _wines = wines;
       });
     } catch (e) {
-      _showError('Failed to load wines.');
+      _showError('Failed to load wines.', e);
     }
   }
 
-  Future<void> _addWine() async {
+  Future<void> _updateWineAmount(Wine wine, int newAmount) async {
+    if (wine.amount == newAmount) return;
     try {
-      final wine = Wine(
-        userId: widget.userId,
-        name: 'New Wine',
-        year: 2024,
-        price: 0.0,
-        kind: 'Red',
-        type: 'Standard',
-        winery: '',
-        grape: '',
-        region: '',
-        country: '',
-        storage: 'Standard',
-        amount: 1,
-        comment: '',
-        imageFront: null,
-        imageBack: null,
+      final updatedWine = Wine(
+        id: wine.id,
+        userId: wine.userId,
+        name: wine.name,
+        year: wine.year,
+        price: wine.price,
+        kind: wine.kind,
+        type: wine.type,
+        winery: wine.winery,
+        grape: wine.grape,
+        region: wine.region,
+        country: wine.country,
+        storage: wine.storage,
+        amount: newAmount,
+        comment: wine.comment,
+        imageFront: wine.imageFront,
+        imageBack: wine.imageBack,
       );
-      await WineDatabase.insertWine(wine);
+      await WineDatabase.updateWineAmount(updatedWine);
       await _loadWines();
     } catch (e) {
-      _showError('Failed to add wine.');
+      _showError('Failed to update wine amount.', e);
     }
   }
 
@@ -150,11 +159,15 @@ class _WineListPageState extends State<WineListPage> {
       });
     }
     return Scaffold(
-      backgroundColor: const Color(0xFF181818),
+      backgroundColor: kBackgroundColor,
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 0, top: 60, right: 16),
+            padding: EdgeInsets.only(
+              left: 0,
+              top: MediaQuery.of(context).padding.top + 20,
+              right: 16,
+            ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 double maxWidth = 500;
@@ -169,24 +182,24 @@ class _WineListPageState extends State<WineListPage> {
                           child: TextField(
                             decoration: InputDecoration(
                               hintText: 'Search...',
-                              prefixIcon: Icon(Icons.search, color: Color(0xFFB0B0B0)),
+                              prefixIcon: const Icon(Icons.search, color: kWhite70),
                               filled: true,
-                              fillColor: Color(0xFF353535),
+                              fillColor: kInputFillColor,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(20),
-                                borderSide: BorderSide(color: Color(0xFF444444), width: 1),
+                                borderSide: const BorderSide(color: kBorderColor, width: 1),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(20),
-                                borderSide: BorderSide(color: Color(0xFF444444), width: 1),
+                                borderSide: const BorderSide(color: kBorderColor, width: 1),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(20),
-                                borderSide: BorderSide(color: Color(0xFF888888), width: 1.5),
+                                borderSide: const BorderSide(color: kFocusedBorderColor, width: 1.5),
                               ),
-                              hintStyle: TextStyle(color: Colors.white70),
+                              hintStyle: const TextStyle(color: kWhite70),
                             ),
-                            style: TextStyle(color: Colors.white),
+                            style: const TextStyle(color: kWhite),
                             onChanged: (value) {
                               setState(() {
                                 _searchQuery = value;
@@ -195,10 +208,11 @@ class _WineListPageState extends State<WineListPage> {
                           ),
                         ),
                         const SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Material(
                           color: Colors.transparent,
                           child: IconButton(
-                            icon: Icon(Icons.filter_list, color: Color(0xFFB0B0B0)),
+                            icon: const Icon(Icons.filter_list, color: kWhite70),
                             tooltip: 'Filter',
                             onPressed: () => _showFilterDialog(context),
                           ),
@@ -220,19 +234,17 @@ class _WineListPageState extends State<WineListPage> {
                 Color iconColor;
                 switch (wine.kind.toLowerCase()) {
                   case 'white':
-                    iconColor = Colors.white;
+                    iconColor = kWhite;
                     break;
                   case 'rose':
                   case 'rosé':
-                    iconColor = Colors.pinkAccent;
+                    iconColor = kPinkAccent;
                     break;
                   case 'red':
                   default:
-                    iconColor = Colors.red;
+                    iconColor = kRedAccent;
                 }
-                return AnimatedContainer(
-                  duration: Duration(milliseconds: 400 + index * 50),
-                  curve: Curves.easeInOut,
+                return Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   child: Slidable(
                     key: ValueKey(wine.id),
@@ -245,8 +257,8 @@ class _WineListPageState extends State<WineListPage> {
                             final shareText = '${wine.name} (${wine.year})\n${wine.kind} - ${wine.type}\n${wine.winery}, ${wine.region}, ${wine.country}';
                             await Share.share(shareText);
                           },
-                          backgroundColor: const Color(0xFF353535),
-                          foregroundColor: Colors.white,
+                          backgroundColor: kInputFillColor,
+                          foregroundColor: kWhite,
                           icon: Icons.share,
                           label: 'Share',
                           borderRadius: BorderRadius.circular(16),
@@ -256,16 +268,16 @@ class _WineListPageState extends State<WineListPage> {
                             final confirm = await showDialog<bool>(
                               context: context,
                               builder: (context) => AlertDialog(
-                                backgroundColor: const Color(0xFF232323),
-                                title: const Text('Delete Wine', style: TextStyle(color: Colors.white)),
-                                content: Text('Are you sure you want to delete "${wine.name}"?', style: const TextStyle(color: Colors.white70)),
+                                backgroundColor: kDialogColor,
+                                title: const Text('Delete Wine', style: TextStyle(color: kWhite)),
+                                content: Text('Are you sure you want to delete "${wine.name}"?', style: const TextStyle(color: kWhite70)),
                                 actions: [
                                   TextButton(
-                                    child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+                                    child: const Text('Cancel', style: TextStyle(color: kWhite70)),
                                     onPressed: () => Navigator.of(context).pop(false),
                                   ),
                                   TextButton(
-                                    child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+                                    child: const Text('Delete', style: TextStyle(color: kRedAccent)),
                                     onPressed: () => Navigator.of(context).pop(true),
                                   ),
                                 ],
@@ -280,153 +292,31 @@ class _WineListPageState extends State<WineListPage> {
                               }
                             }
                           },
-                          backgroundColor: Colors.redAccent,
-                          foregroundColor: Colors.white,
+                          backgroundColor: kRedAccent,
+                          foregroundColor: kWhite,
                           icon: Icons.delete,
                           label: 'Delete',
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ],
                     ),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween<double>(begin: 0, end: 1),
-                      duration: Duration(milliseconds: 500 + index * 50),
-                      builder: (context, value, child) {
-                        return Opacity(
-                          opacity: value,
-                          child: Transform.translate(
-                            offset: Offset(0, (1 - value) * 30),
-                            child: child,
-                          ),
-                        );
+                    child: WineCard(
+                      wine: wine,
+                      iconColor: iconColor,
+                      onDecrement: () {
+                        _updateWineAmount(wine, wine.amount - 1);
                       },
-                      child: Card(
-                        elevation: 4,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        color: const Color(0xFF2C2C2C),
-                        child: SizedBox(
-                          height: 90,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => WineDetailPage(wine: wine),
-                                      ),
-                                    );
-                                  },
-                                  child: Row(
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 12.0),
-                                        child: Icon(Icons.wine_bar, color: iconColor, size: 40),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            wine.name,
-                                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
-                                          ),
-                                          Text(
-                                            '${wine.year}',
-                                            style: const TextStyle(color: Colors.white70, fontSize: 15),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(width: 16),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.remove, color: Colors.white),
-                                    onPressed: () async {
-                                      if (wine.amount > 0) {
-                                        try {
-                                          final updatedWine = Wine(
-                                            id: wine.id,
-                                            userId: wine.userId,
-                                            name: wine.name,
-                                            year: wine.year,
-                                            price: wine.price,
-                                            kind: wine.kind,
-                                            type: wine.type,
-                                            winery: wine.winery,
-                                            grape: wine.grape,
-                                            region: wine.region,
-                                            country: wine.country,
-                                            storage: wine.storage,
-                                            amount: wine.amount - 1,
-                                            comment: wine.comment,
-                                            imageFront: wine.imageFront,
-                                            imageBack: wine.imageBack,
-                                          );
-                                          await WineDatabase.updateWineAmount(updatedWine);
-                                          await _loadWines();
-                                        } catch (e) {
-                                          _showError('Failed to update wine amount.');
-                                        }
-                                      }
-                                    },
-                                  ),
-                                  Text(
-                                    '${wine.amount}',
-                                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.add, color: Colors.white),
-                                    onPressed: () async {
-                                      try {
-                                        final updatedWine = Wine(
-                                          id: wine.id,
-                                          userId: wine.userId,
-                                          name: wine.name,
-                                          year: wine.year,
-                                          price: wine.price,
-                                          kind: wine.kind,
-                                          type: wine.type,
-                                          winery: wine.winery,
-                                          grape: wine.grape,
-                                          region: wine.region,
-                                          country: wine.country,
-                                          storage: wine.storage,
-                                          amount: wine.amount + 1,
-                                          comment: wine.comment,
-                                          imageFront: wine.imageFront,
-                                          imageBack: wine.imageBack,
-                                        );
-                                        await WineDatabase.updateWineAmount(updatedWine);
-                                        await _loadWines();
-                                      } catch (e) {
-                                        _showError('Failed to update wine amount.');
-                                      }
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      onIncrement: () {
+                        _updateWineAmount(wine, wine.amount + 1);
+                      },
                     ),
                   ),
                 );
-              }, // End itemBuilder
-            ), // End ListView.builder
-          ), // End Expanded
-        ], // End Column children
-      ), // End Column
+              },
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.of(context).push(
@@ -443,6 +333,7 @@ class _WineListPageState extends State<WineListPage> {
       ),
     );
   }
+
   void _showFilterDialog(BuildContext context) {
     final kinds = _wines.map((w) => w.kind).toSet().toList()..sort();
     final types = _wines.map((w) => w.type).toSet().toList()..sort();
@@ -450,7 +341,7 @@ class _WineListPageState extends State<WineListPage> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF232323),
+      backgroundColor: kDialogColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -471,9 +362,9 @@ class _WineListPageState extends State<WineListPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Filter & Sort Wines', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                    const Text('Filter & Sort Wines', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: kWhite)),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white),
+                      icon: const Icon(Icons.close, color: kWhite),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -483,7 +374,7 @@ class _WineListPageState extends State<WineListPage> {
                 _styledDropdown('Type', types, _selectedType, (val) => setState(() => _selectedType = val)),
                 _styledDropdown('Storage', storages, _selectedStorage, (val) => setState(() => _selectedStorage = val)),
                 const SizedBox(height: 16),
-                const Text('Sort by', style: TextStyle(color: Colors.white70)),
+                const Text('Sort by', style: TextStyle(color: kWhite70)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -509,7 +400,7 @@ class _WineListPageState extends State<WineListPage> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Price Range', style: TextStyle(color: Colors.white70)),
+                const Text('Price Range', style: TextStyle(color: kWhite70)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -519,12 +410,12 @@ class _WineListPageState extends State<WineListPage> {
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Min',
-                          labelStyle: TextStyle(color: Colors.white70),
+                          labelStyle: const TextStyle(color: kWhite70),
                           filled: true,
-                          fillColor: Color(0xFF353535),
+                          fillColor: kInputFillColor,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: kWhite),
                         onChanged: (value) {
                           setState(() => _minPrice = double.tryParse(value));
                         },
@@ -537,12 +428,12 @@ class _WineListPageState extends State<WineListPage> {
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Max',
-                          labelStyle: TextStyle(color: Colors.white70),
+                          labelStyle: const TextStyle(color: kWhite70),
                           filled: true,
-                          fillColor: Color(0xFF353535),
+                          fillColor: kInputFillColor,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: kWhite),
                         onChanged: (value) {
                           setState(() => _maxPrice = double.tryParse(value));
                         },
@@ -555,8 +446,8 @@ class _WineListPageState extends State<WineListPage> {
                   width: double.infinity,
                   child: TextButton(
                     style: TextButton.styleFrom(
-                      backgroundColor: Colors.redAccent,
-                      foregroundColor: Colors.white,
+                      backgroundColor: kRedAccent,
+                      foregroundColor: kWhite,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -570,6 +461,7 @@ class _WineListPageState extends State<WineListPage> {
                         _maxPrice = null;
                         _sortCategory = null;
                         _sortDirection = null;
+                        _searchQuery = '';
                       });
                       Navigator.of(context).pop();
                     },
@@ -589,50 +481,50 @@ class _WineListPageState extends State<WineListPage> {
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Theme(
         data: Theme.of(context).copyWith(
-          canvasColor: const Color(0xFF232323),
-          dialogBackgroundColor: const Color(0xFF232323),
-          splashColor: Colors.redAccent.withOpacity(0.2),
-          highlightColor: Colors.redAccent.withOpacity(0.1),
+          canvasColor: kDialogColor,
+          dialogBackgroundColor: kDialogColor,
+          splashColor: kRedAccent.withOpacity(0.2),
+          highlightColor: kRedAccent.withOpacity(0.1),
           popupMenuTheme: const PopupMenuThemeData(
-            color: Color(0xFF232323),
+            color: kDialogColor,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(16)),
             ),
           ),
         ),
-        child: DropdownButtonFormField<String>(
+        child: DropdownButtonFormField<String?>(
           value: selected,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold),
+            labelStyle: const TextStyle(color: kWhite70, fontWeight: FontWeight.bold),
             filled: true,
-            fillColor: const Color(0xFF353535),
+            fillColor: kInputFillColor,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFF888888)),
+              borderSide: const BorderSide(color: kFocusedBorderColor),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFF444444)),
+              borderSide: const BorderSide(color: kBorderColor),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Colors.redAccent, width: 2),
+              borderSide: const BorderSide(color: kRedAccent, width: 2),
             ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
-          dropdownColor: const Color(0xFF232323),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-          icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
+          dropdownColor: kDialogColor,
+          style: const TextStyle(color: kWhite, fontWeight: FontWeight.w600),
+          icon: const Icon(Icons.arrow_drop_down, color: kWhite70),
           items: [
-            DropdownMenuItem<String>(
+            const DropdownMenuItem<String?>(
               value: null,
-              child: Text('Any', style: TextStyle(color: Colors.white54, fontStyle: FontStyle.italic)),
+              child: Text('Any', style: TextStyle(color: kWhite54, fontStyle: FontStyle.italic)),
             ),
-            ...items.map((item) => DropdownMenuItem<String>(
+            ...items.map((item) => DropdownMenuItem<String?>(
                   value: item,
-                  child: Text(item, style: const TextStyle(color: Colors.white)),
+                  child: Text(item, style: const TextStyle(color: kWhite)),
                 )),
           ],
           onChanged: onChanged,
