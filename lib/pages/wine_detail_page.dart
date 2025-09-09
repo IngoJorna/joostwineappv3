@@ -63,13 +63,47 @@ class _WineDetailPageState extends State<WineDetailPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background(context),
-      body: Center(
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 60.0),
-                child: Container(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Top block: Header
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.card(context),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Wine Details',
+                        style: TextStyle(
+                          color: AppColors.white(context),
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: Icon(Icons.edit, color: AppColors.white(context)),
+                        tooltip: 'Edit Wine',
+                        onPressed: () => _editWine(context),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 32),
+                // Second block: Wine info
+                Container(
                   decoration: BoxDecoration(
                     color: AppColors.card(context),
                     borderRadius: BorderRadius.circular(20),
@@ -78,33 +112,19 @@ class _WineDetailPageState extends State<WineDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          IconButton(
-                            icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              wine.name,
-                              style: TextStyle(
-                                color: AppColors.white(context),
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.edit, color: AppColors.white(context)),
-                            tooltip: 'Edit Wine',
-                            onPressed: () => _editWine(context),
-                          ),
-                        ],
+                      // Wine name
+                      Text(
+                        wine.name,
+                        style: TextStyle(
+                          color: AppColors.white(context),
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
+                      // Swipeable images
                       if ((wine.imageFront != null && wine.imageFront!.isNotEmpty) || (wine.imageBack != null && wine.imageBack!.isNotEmpty))
                         Center(
                           child: SizedBox(
@@ -122,56 +142,63 @@ class _WineDetailPageState extends State<WineDetailPage> {
                             ),
                           ),
                         ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                      // Year and kind as a single text line
+                      const SizedBox(height: 8),
                       Center(
                         child: Text(
-                          '${wine.year}  •  ${wine.kind}',
-                          style: TextStyle(color: AppColors.white70(context), fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+                          '${wine.year} - ${wine.kind}',
+                          style: TextStyle(
+                            color: AppColors.white70(context),
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.1,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ),
-                      const SizedBox(height: 24),
-                      Divider(color: AppColors.white54(context), thickness: 1),
-                      const SizedBox(height: 24),
-                      Row(
-                        children: [
-                          Expanded(child: _detailTile('Type', wine.type, large: true)),
-                          const SizedBox(width: 16),
-                          Expanded(child: _detailTile('Winery', wine.winery, large: true)),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(child: _detailTile('Grape', wine.grape, large: true)),
-                          const SizedBox(width: 16),
-                          Expanded(child: _detailTile('Region', wine.region, large: true)),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(child: _detailTile('Country', wine.country, large: true)),
-                          const SizedBox(width: 16),
-                          Expanded(child: _detailTile('Storage', wine.storage, large: true)),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(child: _detailTile('Amount', wine.amount.toString(), large: true)),
-                          const SizedBox(width: 16),
-                          Expanded(child: _detailTile('Price', '€${wine.price.toStringAsFixed(2)}', large: true)),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      _detailTile('Comment', wine.comment, large: true),
                     ],
                   ),
                 ),
-              ),
+                const SizedBox(height: 32),
+                // Two-column blocks for other categories
+                Row(
+                  children: [
+                    Expanded(child: _detailTile('Type', wine.type, large: true)),
+                    const SizedBox(width: 16),
+                    Expanded(child: _detailTile('Winery', wine.winery, large: true)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: _detailTile('Grape', wine.grape, large: true)),
+                    const SizedBox(width: 16),
+                    Expanded(child: _detailTile('Region', wine.region, large: true)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: _detailTile('Country', wine.country, large: true)),
+                    const SizedBox(width: 16),
+                    Expanded(child: _detailTile('Storage', wine.storage, large: true)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: _detailTile('Amount', wine.amount.toString(), large: true)),
+                    const SizedBox(width: 16),
+                    Expanded(child: _detailTile('Price', '€${wine.price.toStringAsFixed(2)}', large: true)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Comment full-width block
+                _detailTile('Comment', wine.comment, large: true),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
