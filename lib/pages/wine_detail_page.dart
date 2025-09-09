@@ -5,6 +5,12 @@ import 'add_wine_page.dart';
 import 'full_screen_image_page.dart';
 
 class WineDetailPage extends StatelessWidget {
+
+  void _showError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
   final Wine wine;
   const WineDetailPage({super.key, required this.wine});
 
@@ -49,16 +55,20 @@ class WineDetailPage extends StatelessWidget {
                           IconButton(
                             icon: const Icon(Icons.edit, color: Colors.white),
                             tooltip: 'Edit Wine',
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => AddWinePage(
-                                    userId: wine.userId,
-                                    onWineAdded: () {},
-                                    wineToEdit: wine,
+                            onPressed: () async {
+                              try {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => AddWinePage(
+                                      userId: wine.userId,
+                                      onWineAdded: () {},
+                                      wineToEdit: wine,
+                                    ),
                                   ),
-                                ),
-                              );
+                                );
+                              } catch (e) {
+                                _showError(context, 'Failed to open edit page.');
+                              }
                             },
                           ),
                         ],
@@ -154,15 +164,19 @@ class WineDetailPage extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final path = imagePaths[index];
                     return GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => FullScreenImagePage(
-                              imagePaths: imagePaths,
-                              initialIndex: index,
+                      onTap: () async {
+                        try {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => FullScreenImagePage(
+                                imagePaths: imagePaths,
+                                initialIndex: index,
+                              ),
                             ),
-                          ),
-                        );
+                          );
+                        } catch (e) {
+                          _showError(context, 'Failed to open image.');
+                        }
                       },
                       child: _wineImage(path, large: true),
                     );

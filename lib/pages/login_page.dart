@@ -14,6 +14,14 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -24,17 +32,21 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _login() async {
     setState(() { _isLoading = true; _error = null; });
-    final username = _usernameController.text.trim();
-    final password = _passwordController.text;
-    final hashedPassword = sha256.convert(utf8.encode(password)).toString();
-    final user = await WineDatabase.getUserByUsername(username);
-    if (user != null && user.password == hashedPassword) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('userId', user.userId!);
-      await prefs.setString('username', user.username);
-      widget.onLoginSuccess();
-    } else {
-      setState(() { _error = 'Invalid username or password'; });
+    try {
+      final username = _usernameController.text.trim();
+      final password = _passwordController.text;
+      final hashedPassword = sha256.convert(utf8.encode(password)).toString();
+      final user = await WineDatabase.getUserByUsername(username);
+      if (user != null && user.password == hashedPassword) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt('userId', user.userId!);
+        await prefs.setString('username', user.username);
+        widget.onLoginSuccess();
+      } else {
+        setState(() { _error = 'Invalid username or password'; });
+      }
+    } catch (e) {
+      _showError('Login failed. Please try again.');
     }
     setState(() { _isLoading = false; });
   }
@@ -48,38 +60,42 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _register() async {
-  setState(() { _isLoading = true; _error = null; });
-  final username = _usernameController.text.trim();
-  final password = _passwordController.text;
-  if (username.isEmpty || password.isEmpty) {
-    setState(() { _error = 'Username and password required'; _isLoading = false; });
-    return;
+    setState(() { _isLoading = true; _error = null; });
+    try {
+      final username = _usernameController.text.trim();
+      final password = _passwordController.text;
+      if (username.isEmpty || password.isEmpty) {
+        setState(() { _error = 'Username and password required'; _isLoading = false; });
+        return;
+      }
+      if (!_isPasswordValid(password)) {
+        setState(() {
+          _error = 'Password does not meet requirements.';
+          _isLoading = false;
+        });
+        return;
+      }
+      final existing = await WineDatabase.getUserByUsername(username);
+      if (existing != null) {
+        setState(() { _error = 'Username already exists'; _isLoading = false; });
+        return;
+      }
+      final hashedPassword = sha256.convert(utf8.encode(password)).toString();
+      final user = User(username: username, password: hashedPassword);
+      await WineDatabase.insertUser(user);
+      // Instantly login after registration
+      final prefs = await SharedPreferences.getInstance();
+      final newUser = await WineDatabase.getUserByUsername(username);
+      if (newUser != null) {
+        await prefs.setInt('userId', newUser.userId!);
+        await prefs.setString('username', newUser.username);
+        widget.onLoginSuccess();
+      }
+    } catch (e) {
+      _showError('Registration failed. Please try again.');
+    }
+    setState(() { _isLoading = false; });
   }
-  if (!_isPasswordValid(password)) {
-    setState(() {
-      _error = 'Password does not meet requirements.';
-      _isLoading = false;
-    });
-    return;
-  }
-  final existing = await WineDatabase.getUserByUsername(username);
-  if (existing != null) {
-    setState(() { _error = 'Username already exists'; _isLoading = false; });
-    return;
-  }
-  final hashedPassword = sha256.convert(utf8.encode(password)).toString();
-  final user = User(username: username, password: hashedPassword);
-  await WineDatabase.insertUser(user);
-  // Instantly login after registration
-  final prefs = await SharedPreferences.getInstance();
-  final newUser = await WineDatabase.getUserByUsername(username);
-  if (newUser != null) {
-    await prefs.setInt('userId', newUser.userId!);
-    await prefs.setString('username', newUser.username);
-    widget.onLoginSuccess();
-  }
-  setState(() { _isLoading = false; });
-}
 
   @override
 Widget build(BuildContext context) {

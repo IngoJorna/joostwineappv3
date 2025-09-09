@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 
 class ProfilePage extends StatelessWidget {
+
+  void _showError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
   final String username;
   final Future<void> Function() onLogout;
 
@@ -62,7 +68,11 @@ class ProfilePage extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () async {
-                      await onLogout();
+                      try {
+                        await onLogout();
+                      } catch (e) {
+                        _showError(context, 'Logout failed.');
+                      }
                     },
                     child: const Text('Logout', style: TextStyle(fontSize: 18)),
                   ),

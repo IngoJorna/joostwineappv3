@@ -16,6 +16,14 @@ class AddWinePage extends StatefulWidget {
 }
 
 class _AddWinePageState extends State<AddWinePage> {
+
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
   final _formKey = GlobalKey<FormState>();
   String _name = '';
   int _year = DateTime.now().year;
@@ -84,7 +92,13 @@ class _AddWinePageState extends State<AddWinePage> {
                           children: [
                             IconButton(
                               icon: const Icon(Icons.arrow_back, color: Colors.white),
-                              onPressed: () => Navigator.of(context).pop(),
+                              onPressed: () async {
+                                try {
+                                  Navigator.of(context).pop();
+                                } catch (e) {
+                                  _showError('Failed to go back.');
+                                }
+                              },
                             ),
                             const SizedBox(width: 8),
                             Text(widget.wineToEdit != null ? 'Edit Wine' : 'Add Wine',
@@ -178,31 +192,35 @@ class _AddWinePageState extends State<AddWinePage> {
                     ),
                     onPressed: () async {
                       if (_formKey.currentState?.validate() ?? false) {
-                        final wine = Wine(
-                          id: widget.wineToEdit?.id,
-                          userId: widget.userId,
-                          name: _name,
-                          year: _year,
-                          price: _price,
-                          kind: _kind,
-                          type: _type,
-                          winery: _winery,
-                          grape: _grape,
-                          region: _region,
-                          country: _country,
-                          storage: _storage,
-                          amount: _amount,
-                          comment: _comment,
-                          imageFront: _imageFrontFile?.path,
-                          imageBack: _imageBackFile?.path,
-                        );
-                        if (widget.wineToEdit != null) {
-                          await WineDatabase.updateWine(wine);
-                        } else {
-                          await WineDatabase.insertWine(wine);
+                        try {
+                          final wine = Wine(
+                            id: widget.wineToEdit?.id,
+                            userId: widget.userId,
+                            name: _name,
+                            year: _year,
+                            price: _price,
+                            kind: _kind,
+                            type: _type,
+                            winery: _winery,
+                            grape: _grape,
+                            region: _region,
+                            country: _country,
+                            storage: _storage,
+                            amount: _amount,
+                            comment: _comment,
+                            imageFront: _imageFrontFile?.path,
+                            imageBack: _imageBackFile?.path,
+                          );
+                          if (widget.wineToEdit != null) {
+                            await WineDatabase.updateWine(wine);
+                          } else {
+                            await WineDatabase.insertWine(wine);
+                          }
+                          widget.onWineAdded();
+                          Navigator.of(context).pop();
+                        } catch (e) {
+                          _showError('Failed to save wine.');
                         }
-                        widget.onWineAdded();
-                        Navigator.of(context).pop();
                       }
                     },
                   ),
@@ -265,10 +283,14 @@ class _AddWinePageState extends State<AddWinePage> {
         children: [
           GestureDetector(
             onTap: () async {
-              final picker = ImagePicker();
-              final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-              if (pickedFile != null) {
-                onPicked(File(pickedFile.path));
+              try {
+                final picker = ImagePicker();
+                final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+                if (pickedFile != null) {
+                  onPicked(File(pickedFile.path));
+                }
+              } catch (e) {
+                _showError('Failed to pick image.');
               }
             },
             child: imageFile == null

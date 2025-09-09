@@ -17,6 +17,14 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
   int? _userId;
   bool _loading = true;
 
@@ -27,18 +35,27 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _checkLogin() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _userId = prefs.getInt('userId');
-      _loading = false;
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      setState(() {
+        _userId = prefs.getInt('userId');
+        _loading = false;
+      });
+    } catch (e) {
+      _showError('Failed to check login.');
+      setState(() { _loading = false; });
+    }
   }
 
   void _onLoginSuccess() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _userId = prefs.getInt('userId');
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      setState(() {
+        _userId = prefs.getInt('userId');
+      });
+    } catch (e) {
+      _showError('Failed to complete login.');
+    }
   }
 
   @override
@@ -188,6 +205,13 @@ class ProfilePageWrapper extends StatefulWidget {
 }
 
 class _ProfilePageWrapperState extends State<ProfilePageWrapper> {
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
   String? _username;
   bool _loading = true;
 
@@ -198,13 +222,18 @@ class _ProfilePageWrapperState extends State<ProfilePageWrapper> {
   }
 
   Future<void> _loadUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    final username = prefs.getString('username') ?? '';
-    final user = await WineDatabase.getUserByUsername(username);
-    setState(() {
-      _username = user?.username;
-      _loading = false;
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final username = prefs.getString('username') ?? '';
+      final user = await WineDatabase.getUserByUsername(username);
+      setState(() {
+        _username = user?.username;
+        _loading = false;
+      });
+    } catch (e) {
+      _showError('Failed to load user.');
+      setState(() { _loading = false; });
+    }
   }
 
   @override
@@ -215,14 +244,18 @@ class _ProfilePageWrapperState extends State<ProfilePageWrapper> {
     return ProfilePage(
       username: _username!,
       onLogout: () async {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.clear();
-        // ignore: use_build_context_synchronously
-        Navigator.of(context).popUntil((route) => route.isFirst);
-        // ignore: use_build_context_synchronously
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => LoginPage(onLoginSuccess: () {})),
-        );
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.clear();
+          // ignore: use_build_context_synchronously
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          // ignore: use_build_context_synchronously
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => LoginPage(onLoginSuccess: () {})),
+          );
+        } catch (e) {
+          _showError('Logout failed.');
+        }
       },
     );
   }

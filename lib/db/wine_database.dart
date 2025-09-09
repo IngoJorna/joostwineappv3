@@ -111,26 +111,41 @@ class Wine {
 
 class WineDatabase {
   static Future<void> deleteWine(int id) async {
-    final db = await database;
-    await db.delete('wines', where: 'id = ?', whereArgs: [id]);
+    try {
+      final db = await database;
+      await db.delete('wines', where: 'id = ?', whereArgs: [id]);
+    } catch (e) {
+      print('Error deleting wine: $e');
+      rethrow;
+    }
   }
   static Future<void> updateWine(Wine wine) async {
-    final db = await database;
-    await db.update(
-      'wines',
-      wine.toMap(),
-      where: 'id = ?',
-      whereArgs: [wine.id],
-    );
+    try {
+      final db = await database;
+      await db.update(
+        'wines',
+        wine.toMap(),
+        where: 'id = ?',
+        whereArgs: [wine.id],
+      );
+    } catch (e) {
+      print('Error updating wine: $e');
+      rethrow;
+    }
   }
   static Future<void> updateWineAmount(Wine wine) async {
-    final db = await database;
-    await db.update(
-      'wines',
-      {'amount': wine.amount},
-      where: 'id = ?',
-      whereArgs: [wine.id],
-    );
+    try {
+      final db = await database;
+      await db.update(
+        'wines',
+        {'amount': wine.amount},
+        where: 'id = ?',
+        whereArgs: [wine.id],
+      );
+    } catch (e) {
+      print('Error updating wine amount: $e');
+      rethrow;
+    }
   }
   static Database? _database;
 
@@ -182,28 +197,48 @@ class WineDatabase {
 
   // User methods
   static Future<int> insertUser(User user) async {
-    final db = await database;
-    return await db.insert('users', user.toMap());
+    try {
+      final db = await database;
+      return await db.insert('users', user.toMap());
+    } catch (e) {
+      print('Error inserting user: $e');
+      return -1;
+    }
   }
 
   static Future<User?> getUserByUsername(String username) async {
-    final db = await database;
-    final maps = await db.query('users', where: 'username = ?', whereArgs: [username]);
-    if (maps.isNotEmpty) {
-      return User.fromMap(maps.first);
+    try {
+      final db = await database;
+      final maps = await db.query('users', where: 'username = ?', whereArgs: [username]);
+      if (maps.isNotEmpty) {
+        return User.fromMap(maps.first);
+      }
+      return null;
+    } catch (e) {
+      print('Error getting user by username: $e');
+      return null;
     }
-    return null;
   }
 
   // Wine methods
   static Future<int> insertWine(Wine wine) async {
-    final db = await database;
-    return await db.insert('wines', wine.toMap());
+    try {
+      final db = await database;
+      return await db.insert('wines', wine.toMap());
+    } catch (e) {
+      print('Error inserting wine: $e');
+      return -1;
+    }
   }
 
   static Future<List<Wine>> getWines(int userId) async {
-    final db = await database;
-    final maps = await db.query('wines', where: 'userId = ?', whereArgs: [userId]);
-    return maps.map((map) => Wine.fromMap(map)).toList();
+    try {
+      final db = await database;
+      final maps = await db.query('wines', where: 'userId = ?', whereArgs: [userId]);
+      return maps.map((map) => Wine.fromMap(map)).toList();
+    } catch (e) {
+      print('Error getting wines: $e');
+      return [];
+    }
   }
 }

@@ -11,6 +11,14 @@ class FullScreenImagePage extends StatefulWidget {
 }
 
 class _FullScreenImagePageState extends State<FullScreenImagePage> {
+
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
   late int _currentIndex;
   late PageController _pageController;
 
@@ -118,7 +126,13 @@ class _FullScreenImagePageState extends State<FullScreenImagePage> {
               ),
               child: IconButton(
                 icon: const Icon(Icons.arrow_back, color: Colors.white, size: 32),
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () async {
+                  try {
+                    Navigator.of(context).pop();
+                  } catch (e) {
+                    _showError('Failed to go back.');
+                  }
+                },
               ),
             ),
           ),

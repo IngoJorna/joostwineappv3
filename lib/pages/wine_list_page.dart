@@ -15,6 +15,14 @@ class WineListPage extends StatefulWidget {
 }
 
 class _WineListPageState extends State<WineListPage> {
+
+  void _showError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
   List<Wine> _wines = [];
   String _searchQuery = '';
   // Filter state
@@ -36,32 +44,40 @@ class _WineListPageState extends State<WineListPage> {
   }
 
   Future<void> _loadWines() async {
-    final wines = await WineDatabase.getWines(widget.userId);
-    setState(() {
-      _wines = wines;
-    });
+    try {
+      final wines = await WineDatabase.getWines(widget.userId);
+      setState(() {
+        _wines = wines;
+      });
+    } catch (e) {
+      _showError('Failed to load wines.');
+    }
   }
 
   Future<void> _addWine() async {
-    final wine = Wine(
-      userId: widget.userId,
-      name: 'New Wine',
-      year: 2024,
-      price: 0.0,
-      kind: 'Red',
-      type: 'Standard',
-      winery: '',
-      grape: '',
-      region: '',
-      country: '',
-      storage: 'Standard',
-      amount: 1,
-      comment: '',
-      imageFront: null,
-      imageBack: null,
-    );
-    await WineDatabase.insertWine(wine);
-    await _loadWines();
+    try {
+      final wine = Wine(
+        userId: widget.userId,
+        name: 'New Wine',
+        year: 2024,
+        price: 0.0,
+        kind: 'Red',
+        type: 'Standard',
+        winery: '',
+        grape: '',
+        region: '',
+        country: '',
+        storage: 'Standard',
+        amount: 1,
+        comment: '',
+        imageFront: null,
+        imageBack: null,
+      );
+      await WineDatabase.insertWine(wine);
+      await _loadWines();
+    } catch (e) {
+      _showError('Failed to add wine.');
+    }
   }
 
   @override
@@ -256,8 +272,12 @@ class _WineListPageState extends State<WineListPage> {
                               ),
                             );
                             if (confirm == true && wine.id != null) {
-                              await WineDatabase.deleteWine(wine.id!);
-                              await _loadWines();
+                              try {
+                                await WineDatabase.deleteWine(wine.id!);
+                                await _loadWines();
+                              } catch (e) {
+                                _showError('Failed to delete wine.');
+                              }
                             }
                           },
                           backgroundColor: Colors.redAccent,
@@ -333,6 +353,41 @@ class _WineListPageState extends State<WineListPage> {
                                     icon: const Icon(Icons.remove, color: Colors.white),
                                     onPressed: () async {
                                       if (wine.amount > 0) {
+                                        try {
+                                          final updatedWine = Wine(
+                                            id: wine.id,
+                                            userId: wine.userId,
+                                            name: wine.name,
+                                            year: wine.year,
+                                            price: wine.price,
+                                            kind: wine.kind,
+                                            type: wine.type,
+                                            winery: wine.winery,
+                                            grape: wine.grape,
+                                            region: wine.region,
+                                            country: wine.country,
+                                            storage: wine.storage,
+                                            amount: wine.amount - 1,
+                                            comment: wine.comment,
+                                            imageFront: wine.imageFront,
+                                            imageBack: wine.imageBack,
+                                          );
+                                          await WineDatabase.updateWineAmount(updatedWine);
+                                          await _loadWines();
+                                        } catch (e) {
+                                          _showError('Failed to update wine amount.');
+                                        }
+                                      }
+                                    },
+                                  ),
+                                  Text(
+                                    '${wine.amount}',
+                                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.add, color: Colors.white),
+                                    onPressed: () async {
+                                      try {
                                         final updatedWine = Wine(
                                           id: wine.id,
                                           userId: wine.userId,
@@ -346,43 +401,16 @@ class _WineListPageState extends State<WineListPage> {
                                           region: wine.region,
                                           country: wine.country,
                                           storage: wine.storage,
-                                          amount: wine.amount - 1,
+                                          amount: wine.amount + 1,
                                           comment: wine.comment,
                                           imageFront: wine.imageFront,
                                           imageBack: wine.imageBack,
                                         );
                                         await WineDatabase.updateWineAmount(updatedWine);
                                         await _loadWines();
+                                      } catch (e) {
+                                        _showError('Failed to update wine amount.');
                                       }
-                                    },
-                                  ),
-                                  Text(
-                                    '${wine.amount}',
-                                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.add, color: Colors.white),
-                                    onPressed: () async {
-                                      final updatedWine = Wine(
-                                        id: wine.id,
-                                        userId: wine.userId,
-                                        name: wine.name,
-                                        year: wine.year,
-                                        price: wine.price,
-                                        kind: wine.kind,
-                                        type: wine.type,
-                                        winery: wine.winery,
-                                        grape: wine.grape,
-                                        region: wine.region,
-                                        country: wine.country,
-                                        storage: wine.storage,
-                                        amount: wine.amount + 1,
-                                        comment: wine.comment,
-                                        imageFront: wine.imageFront,
-                                        imageBack: wine.imageBack,
-                                      );
-                                      await WineDatabase.updateWineAmount(updatedWine);
-                                      await _loadWines();
                                     },
                                   ),
                                 ],
