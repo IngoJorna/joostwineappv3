@@ -175,6 +175,8 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.background(context),
         elevation: 0,
+        scrolledUnderElevation: 0, // Prevents color/elevation change on scroll
+        surfaceTintColor: Colors.transparent, // Prevents Material 3 overlay
         leading: IconButton(
           icon: Icon(Icons.settings, color: AppColors.white(context)),
           onPressed: () {
