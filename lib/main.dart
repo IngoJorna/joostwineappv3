@@ -163,28 +163,52 @@ class HomePage extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0, // Prevents color/elevation change on scroll
         surfaceTintColor: Colors.transparent, // Prevents Material 3 overlay
-        leading: IconButton(
-          icon: Icon(Icons.settings, color: AppColors.white(context)),
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => SettingsPage(themeMode: themeMode, onThemeChanged: onThemeChanged),
-              ),
-            );
-          },
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.person, color: AppColors.white(context)),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => ProfilePageWrapper(userId: userId),
+        automaticallyImplyLeading: false,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: Icon(Icons.settings, color: AppColors.white(context)),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => SettingsPage(themeMode: themeMode, onThemeChanged: onThemeChanged),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
-          ),
-        ],
+              ],
+            ),
+            Text(
+              'JWA',
+              style: TextStyle(
+                color: AppColors.white(context),
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 2.5,
+              ),
+            ),
+            Row(
+              children: [
+                IconButton(
+                  icon: Icon(Icons.person, color: AppColors.white(context)),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ProfilePageWrapper(userId: userId),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(width: 8),
+              ],
+            ),
+          ],
+        ),
+        centerTitle: true,
       ),
       body: WineListPage(userId: userId),
     );

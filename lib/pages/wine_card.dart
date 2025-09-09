@@ -52,9 +52,14 @@ class WineCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          wine.name,
-                          style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold, fontSize: 18),
+                        SizedBox(
+                          width: 160, // Adjust as needed for your layout
+                          child: Text(
+                            wine.name,
+                            style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold, fontSize: 18),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         Text(
                           '${wine.year}',

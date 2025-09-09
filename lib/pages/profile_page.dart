@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../constants.dart';
+import '../pages/login_page.dart';
 
 class ProfilePage extends StatelessWidget {
   final String username;
@@ -8,6 +10,21 @@ class ProfilePage extends StatelessWidget {
     super.key,
     required this.username,
   });
+
+  Future<void> _logout(BuildContext context) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => LoginPage(onLoginSuccess: () {})),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Logout failed.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +92,21 @@ class ProfilePage extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 32),
+              // Logout button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kRedAccent,
+                    foregroundColor: AppColors.white(context),
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  onPressed: () => _logout(context),
+                  child: const Text('Logout', style: TextStyle(fontSize: 18)),
                 ),
               ),
             ],
