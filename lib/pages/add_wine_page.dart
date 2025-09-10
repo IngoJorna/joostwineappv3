@@ -120,6 +120,18 @@ class _AddWinePageState extends State<AddWinePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            Row(
+                              children: [
+                                Text('Required',
+                                  style: TextStyle(
+                                    color: kRedAccent,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
                             _buildTextField('Name', initialValue: _name, onChanged: (v) => _name = v, validator: (v) => v == null || v.isEmpty ? 'Required' : null),
                             const SizedBox(height: 16),
                             _buildTextField('Year',
@@ -149,6 +161,18 @@ class _AddWinePageState extends State<AddWinePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            Row(
+                              children: [
+                                Text('Optional',
+                                  style: TextStyle(
+                                    color: AppColors.white54(context),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
                             _buildDropdownField('Type', _type.isEmpty ? 'Standard' : _type, ['Standard', 'Dessert', 'Sparkling'], (v) => setState(() => _type = v)),
                             const SizedBox(height: 16),
                             _buildTextField('Winery', initialValue: _winery, onChanged: (v) => _winery = v),
