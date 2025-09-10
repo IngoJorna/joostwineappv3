@@ -6,7 +6,7 @@ import 'dart:io';
 class FullScreenImagePage extends StatefulWidget {
   final List<String> imagePaths;
   final int initialIndex;
-  const FullScreenImagePage({Key? key, required this.imagePaths, this.initialIndex = 0}) : super(key: key);
+  const FullScreenImagePage({super.key, required this.imagePaths, this.initialIndex = 0});
 
   @override
   State<FullScreenImagePage> createState() => _FullScreenImagePageState();

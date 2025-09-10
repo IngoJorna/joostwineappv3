@@ -1,54 +1,11 @@
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'pages/settings_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/wine_list_page.dart';
-import 'pages/login_page.dart';
 import 'constants.dart';
 
-// Wrapper to handle async user loading for ProfilePage
-class _ProfilePageWrapperState extends State<ProfilePageWrapper> {
-  String? _username;
-  bool _loading = true;
 
-  @override
-  void initState() {
-    super.initState();
-    _loadUser();
-  }
-
-  Future<void> _loadUser() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final username = prefs.getString('username') ?? '';
-      setState(() {
-        _username = username;
-        _loading = false;
-      });
-    } catch (e) {
-      setState(() { _loading = false; });
-    }
-  }
-
-  void _showError(String message) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_loading || _username == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    return ProfilePage(
-      username: _username!,
-    );
-  }
-}
 
 void main() {
   runApp(const MyApp());
@@ -62,60 +19,13 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  int? _userId;
-  bool _loading = true;
   ThemeMode _themeMode = ThemeMode.system;
 
-  @override
-  void initState() {
-    super.initState();
-    _loadPrefs();
-  }
-
-  Future<void> _loadPrefs() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      setState(() {
-        _userId = prefs.getInt('userId');
-        final themeString = prefs.getString('themeMode') ?? 'system';
-        _themeMode = _themeModeFromString(themeString);
-        _loading = false;
-      });
-    } catch (e) {
-      setState(() { _loading = false; });
-    }
-  }
-
-  void _onLoginSuccess() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      setState(() {
-        _userId = prefs.getInt('userId');
-      });
-    } catch (e) {}
-  }
-
-  void _setThemeMode(ThemeMode mode) async {
+  void _setThemeMode(ThemeMode mode) {
     setState(() {
       _themeMode = mode;
     });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('themeMode', _themeModeToString(mode));
-  }
-
-  ThemeMode _themeModeFromString(String s) {
-    switch (s) {
-      case 'light': return ThemeMode.light;
-      case 'dark': return ThemeMode.dark;
-      default: return ThemeMode.system;
-    }
-  }
-  String _themeModeToString(ThemeMode mode) {
-    switch (mode) {
-      case ThemeMode.light: return 'light';
-      case ThemeMode.dark: return 'dark';
-      default: return 'system';
-    }
+    // Optionally persist theme mode if desired
   }
 
   @override
@@ -140,20 +50,16 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       themeMode: _themeMode,
-      home: _loading
-          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-          : (_userId == null
-              ? LoginPage(onLoginSuccess: _onLoginSuccess)
-              : HomePage(userId: _userId!, themeMode: _themeMode, onThemeChanged: _setThemeMode)),
+      home: HomePage(themeMode: _themeMode, onThemeChanged: _setThemeMode),
     );
   }
 }
 
+
 class HomePage extends StatelessWidget {
-  final int userId;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeChanged;
-  const HomePage({super.key, required this.userId, required this.themeMode, required this.onThemeChanged});
+  const HomePage({super.key, required this.themeMode, required this.onThemeChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +104,7 @@ class HomePage extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => ProfilePageWrapper(userId: userId),
+                        builder: (context) => const ProfilePage(),
                       ),
                     );
                   },
@@ -210,18 +116,11 @@ class HomePage extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: WineListPage(userId: userId),
+  body: const WineListPage(),
     );
   }
 }
 
-// Wrapper to handle async user loading for ProfilePage
-class ProfilePageWrapper extends StatefulWidget {
-  final int userId;
-  const ProfilePageWrapper({super.key, required this.userId});
 
-  @override
-  State<ProfilePageWrapper> createState() => _ProfilePageWrapperState();
-}
 
 // End of file

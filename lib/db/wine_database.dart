@@ -1,37 +1,11 @@
 
+
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
-// For encryption, you would use sqlcipher or a plugin like 'sqflite_sqlcipher'.
-// For now, we will note where encryption should be added.
-
-class User {
-  final int? userId;
-  final String username;
-  final String password; // Store hashed password only
-
-  User({this.userId, required this.username, required this.password});
-
-  Map<String, dynamic> toMap() {
-    return {
-      'userId': userId,
-      'username': username,
-      'password': password,
-    };
-  }
-
-  static User fromMap(Map<String, dynamic> map) {
-    return User(
-      userId: map['userId'],
-      username: map['username'],
-      password: map['password'],
-    );
-  }
-}
 
 class Wine {
   final int? id;
-  final int userId;
   final String name;
   final int year;
   final double price;
@@ -49,7 +23,6 @@ class Wine {
 
   Wine({
     this.id,
-    required this.userId,
     required this.name,
     required this.year,
     required this.price,
@@ -69,7 +42,6 @@ class Wine {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'userId': userId,
       'name': name,
       'year': year,
       'price': price,
@@ -87,10 +59,9 @@ class Wine {
     };
   }
 
-  static Wine fromMap(Map<String, dynamic> map) {
+  factory Wine.fromMap(Map<String, dynamic> map) {
     return Wine(
       id: map['id'],
-      userId: map['userId'],
       name: map['name'],
       year: map['year'],
       price: map['price'],
@@ -164,16 +135,8 @@ class WineDatabase {
       version: 2,
       onCreate: (db, version) async {
         await db.execute('''
-          CREATE TABLE users(
-            userId INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT NOT NULL,
-            password TEXT NOT NULL
-          )
-        ''');
-        await db.execute('''
           CREATE TABLE wines(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            userId INTEGER NOT NULL,
             name TEXT NOT NULL,
             year INTEGER,
             price REAL,
@@ -187,38 +150,14 @@ class WineDatabase {
             amount INTEGER DEFAULT 1,
             comment TEXT,
             imageFront TEXT,
-            imageBack TEXT,
-            FOREIGN KEY(userId) REFERENCES users(userId)
+            imageBack TEXT
           )
         ''');
       },
     );
   }
 
-  // User methods
-  static Future<int> insertUser(User user) async {
-    try {
-      final db = await database;
-      return await db.insert('users', user.toMap());
-    } catch (e) {
-      print('Error inserting user: $e');
-      return -1;
-    }
-  }
 
-  static Future<User?> getUserByUsername(String username) async {
-    try {
-      final db = await database;
-      final maps = await db.query('users', where: 'username = ?', whereArgs: [username]);
-      if (maps.isNotEmpty) {
-        return User.fromMap(maps.first);
-      }
-      return null;
-    } catch (e) {
-      print('Error getting user by username: $e');
-      return null;
-    }
-  }
 
   // Wine methods
   static Future<int> insertWine(Wine wine) async {
@@ -231,10 +170,10 @@ class WineDatabase {
     }
   }
 
-  static Future<List<Wine>> getWines(int userId) async {
+  static Future<List<Wine>> getWines() async {
     try {
       final db = await database;
-      final maps = await db.query('wines', where: 'userId = ?', whereArgs: [userId]);
+      final maps = await db.query('wines');
       return maps.map((map) => Wine.fromMap(map)).toList();
     } catch (e) {
       print('Error getting wines: $e');

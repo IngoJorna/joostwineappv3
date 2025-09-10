@@ -4,7 +4,7 @@ import '../constants.dart';
 class SettingsPage extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeChanged;
-  const SettingsPage({Key? key, required this.themeMode, required this.onThemeChanged}) : super(key: key);
+  const SettingsPage({super.key, required this.themeMode, required this.onThemeChanged});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();

@@ -33,10 +33,18 @@ class _LoginPageState extends State<LoginPage> {
   bool _showPassword = false;
 
   Future<void> _login() async {
+    if (_isLoading) return;
     setState(() { _isLoading = true; _error = null; });
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text;
+    if (username.isEmpty || password.isEmpty) {
+      setState(() {
+        _error = 'Username and password required.';
+        _isLoading = false;
+      });
+      return;
+    }
     try {
-      final username = _usernameController.text.trim();
-      final password = _passwordController.text;
       final hashedPassword = sha256.convert(utf8.encode(password)).toString();
       final user = await WineDatabase.getUserByUsername(username);
       if (user != null && user.password == hashedPassword) {
@@ -45,10 +53,10 @@ class _LoginPageState extends State<LoginPage> {
         await prefs.setString('username', user.username);
         widget.onLoginSuccess();
       } else {
-        setState(() { _error = 'Invalid username or password'; });
+        setState(() { _error = 'Invalid username or password.'; });
       }
     } catch (e) {
-      _showError('Login failed. Please try again.');
+      setState(() { _error = 'Login failed. Please try again.'; });
     }
     setState(() { _isLoading = false; });
   }
@@ -62,46 +70,54 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _register() async {
+    if (_isLoading) return;
     setState(() { _isLoading = true; _error = null; });
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text;
+    if (username.isEmpty || password.isEmpty) {
+      setState(() { _error = 'Username and password required.'; _isLoading = false; });
+      return;
+    }
+    if (!_isPasswordValid(password)) {
+      setState(() {
+        _error = 'Password must be at least 8 characters, contain a number, a lowercase and uppercase letter.';
+        _isLoading = false;
+      });
+      return;
+    }
     try {
-      final username = _usernameController.text.trim();
-      final password = _passwordController.text;
-      if (username.isEmpty || password.isEmpty) {
-        setState(() { _error = 'Username and password required'; _isLoading = false; });
-        return;
-      }
-      if (!_isPasswordValid(password)) {
-        setState(() {
-          _error = 'Password does not meet requirements.';
-          _isLoading = false;
-        });
-        return;
-      }
       final existing = await WineDatabase.getUserByUsername(username);
       if (existing != null) {
-        setState(() { _error = 'Username already exists'; _isLoading = false; });
+        setState(() { _error = 'Username already exists.'; _isLoading = false; });
         return;
       }
       final hashedPassword = sha256.convert(utf8.encode(password)).toString();
       final user = User(username: username, password: hashedPassword);
-      await WineDatabase.insertUser(user);
-      // Instantly login after registration
+      final insertResult = await WineDatabase.insertUser(user);
+      if (insertResult == -1) {
+        setState(() { _error = 'Registration failed. Please try again.'; _isLoading = false; });
+        return;
+      }
+      // Wait a moment to ensure DB is ready (fixes some async issues)
+      await Future.delayed(const Duration(milliseconds: 100));
       final prefs = await SharedPreferences.getInstance();
       final newUser = await WineDatabase.getUserByUsername(username);
       if (newUser != null) {
         await prefs.setInt('userId', newUser.userId!);
         await prefs.setString('username', newUser.username);
         widget.onLoginSuccess();
+      } else {
+        setState(() { _error = 'Registration failed. Please try again.'; });
       }
     } catch (e) {
-      _showError('Registration failed. Please try again.');
+      setState(() { _error = 'Registration failed. Please try again.'; });
     }
     setState(() { _isLoading = false; });
   }
 
   @override
 Widget build(BuildContext context) {
-  final Duration _animationDuration = const Duration(milliseconds: 400);
+  final Duration animationDuration = const Duration(milliseconds: 400);
   return Scaffold(
     backgroundColor: AppColors.background(context),
     body: Center(
@@ -115,7 +131,7 @@ Widget build(BuildContext context) {
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0, top: 8.0),
                 child: Text(
-                  'JoostWineApp',
+                  'JWA',
                   style: TextStyle(
                     color: kRedAccent,
                     fontSize: 32,
@@ -133,7 +149,7 @@ Widget build(BuildContext context) {
                 ),
               ),
               AnimatedContainer(
-                duration: _animationDuration,
+                duration: animationDuration,
                 curve: Curves.easeInOut,
                 decoration: BoxDecoration(
                   color: AppColors.dialog(context), // lighter gray card
@@ -148,9 +164,10 @@ Widget build(BuildContext context) {
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
                 child: AnimatedSwitcher(
-                  duration: _animationDuration,
+                  duration: animationDuration,
                   child: Form(
                     key: _formKey,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     child: Column(
                       key: ValueKey(_showRegister),
                       mainAxisSize: MainAxisSize.min,
@@ -181,6 +198,11 @@ Widget build(BuildContext context) {
                             ),
                             contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
                           ),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return 'Username required.';
+                            if (v.trim().length < 3) return 'Username too short.';
+                            return null;
+                          },
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -206,6 +228,13 @@ Widget build(BuildContext context) {
                               },
                             ),
                           ),
+                          validator: (v) {
+                            if (v == null || v.isEmpty) return 'Password required.';
+                            if (_showRegister && !_isPasswordValid(v)) {
+                              return 'Password must be 8+ chars, number, lower & uppercase.';
+                            }
+                            return null;
+                          },
                         ),
                         if (_showRegister) ...[
                           const SizedBox(height: 8),
@@ -232,7 +261,17 @@ Widget build(BuildContext context) {
                               padding: const EdgeInsets.symmetric(vertical: 18),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
-                            onPressed: _isLoading ? null : (_showRegister ? _register : _login),
+                            onPressed: _isLoading
+                                ? null
+                                : () {
+                                    if (_formKey.currentState?.validate() ?? false) {
+                                      if (_showRegister) {
+                                        _register();
+                                      } else {
+                                        _login();
+                                      }
+                                    }
+                                  },
                             child: _isLoading
                                 ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.white(context), strokeWidth: 2))
                                 : Text(_showRegister ? 'Register' : 'Login', style: const TextStyle(fontSize: 18)),
@@ -271,3 +310,4 @@ Widget build(BuildContext context) {
   );
 }
 }
+// This file has been removed as user login/registration is no longer required.

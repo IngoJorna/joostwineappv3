@@ -5,10 +5,9 @@ import '../constants.dart';
 import '../db/wine_database.dart';
 
 class AddWinePage extends StatefulWidget {
-  final int userId;
   final Function() onWineAdded;
   final Wine? wineToEdit;
-  const AddWinePage({Key? key, required this.userId, required this.onWineAdded, this.wineToEdit}) : super(key: key);
+  const AddWinePage({super.key, required this.onWineAdded, this.wineToEdit});
 
   @override
   _AddWinePageState createState() => _AddWinePageState();
@@ -219,7 +218,6 @@ class _AddWinePageState extends State<AddWinePage> {
                         try {
                           final wine = Wine(
                             id: widget.wineToEdit?.id,
-                            userId: widget.userId,
                             name: _name,
                             year: _year,
                             price: _price,
@@ -294,7 +292,7 @@ class _AddWinePageState extends State<AddWinePage> {
         ),
         dropdownColor: AppColors.inputFill(context),
         style: TextStyle(color: AppColors.white(context)),
-        value: value,
+        initialValue: value,
         items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: TextStyle(color: AppColors.white(context))))).toList(),
         onChanged: (v) { if (v != null) onChanged(v); },
         borderRadius: BorderRadius.circular(16),

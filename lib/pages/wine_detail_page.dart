@@ -43,7 +43,6 @@ class _WineDetailPageState extends State<WineDetailPage> {
       final result = await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => AddWinePage(
-            userId: wine.userId,
             onWineAdded: () {},
             wineToEdit: wine,
           ),

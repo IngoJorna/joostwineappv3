@@ -10,8 +10,7 @@ import 'wine_card.dart';
 import '../constants.dart';
 
 class WineListPage extends StatefulWidget {
-  final int userId;
-  const WineListPage({super.key, required this.userId});
+  const WineListPage({super.key});
 
   @override
   State<WineListPage> createState() => _WineListPageState();
@@ -57,7 +56,7 @@ class _WineListPageState extends State<WineListPage> {
 
   Future<void> _loadWines() async {
     try {
-      final wines = await WineDatabase.getWines(widget.userId);
+  final wines = await WineDatabase.getWines();
       setState(() {
         _wines = wines;
       });
@@ -71,7 +70,6 @@ class _WineListPageState extends State<WineListPage> {
     try {
       final updatedWine = Wine(
         id: wine.id,
-        userId: wine.userId,
         name: wine.name,
         year: wine.year,
         price: wine.price,
@@ -326,7 +324,6 @@ class _WineListPageState extends State<WineListPage> {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) => AddWinePage(
-                userId: widget.userId,
                 onWineAdded: _loadWines,
               ),
             ),
@@ -502,7 +499,6 @@ class _WineListPageState extends State<WineListPage> {
       child: Theme(
         data: Theme.of(context).copyWith(
           canvasColor: AppColors.dialog(context),
-          dialogBackgroundColor: AppColors.dialog(context),
           splashColor: kRedAccent.withOpacity(0.2),
           highlightColor: kRedAccent.withOpacity(0.1),
           popupMenuTheme: PopupMenuThemeData(
@@ -510,10 +506,10 @@ class _WineListPageState extends State<WineListPage> {
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(16)),
             ),
-          ),
+          ), dialogTheme: DialogThemeData(backgroundColor: AppColors.dialog(context)),
         ),
         child: DropdownButtonFormField<String?>(
-          value: selected,
+          initialValue: selected,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: label,
