@@ -7,20 +7,33 @@ import '../constants.dart'; // <-- Add this import for color constants
 
 class WineCard extends StatelessWidget {
   final Wine wine;
-  final Color iconColor;
   final VoidCallback onDecrement;
   final VoidCallback onIncrement;
+  final VoidCallback? onTap;
 
   const WineCard({
     super.key,
     required this.wine,
-    required this.iconColor,
     required this.onDecrement,
     required this.onIncrement,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    Color iconColor;
+    switch (wine.kind.toLowerCase()) {
+      case 'white':
+        iconColor = AppColors.white(context);
+        break;
+      case 'rose':
+      case 'rosé':
+        iconColor = kPinkAccent;
+        break;
+      case 'red':
+      default:
+        iconColor = kRedAccent;
+    }
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(
@@ -34,7 +47,7 @@ class WineCard extends StatelessWidget {
             Expanded(
               child: InkWell(
                 borderRadius: BorderRadius.circular(20),
-                onTap: () {
+                onTap: onTap ?? () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => WineDetailPage(wine: wine),

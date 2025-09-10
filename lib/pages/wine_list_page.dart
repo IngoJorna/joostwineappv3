@@ -235,19 +235,7 @@ class _WineListPageState extends State<WineListPage> {
             return const SizedBox(height: 4);
           } else {
             final wine = filteredWines[index - 2];
-            Color iconColor;
-            switch (wine.kind.toLowerCase()) {
-              case 'white':
-                iconColor = AppColors.white(context);
-                break;
-              case 'rose':
-              case 'rosé':
-                iconColor = kPinkAccent;
-                break;
-              case 'red':
-              default:
-                iconColor = kRedAccent;
-            }
+            // Icon color is now handled inside WineCard
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Slidable(
@@ -306,12 +294,19 @@ class _WineListPageState extends State<WineListPage> {
                 ),
                 child: WineCard(
                   wine: wine,
-                  iconColor: iconColor,
                   onDecrement: () {
                     _updateWineAmount(wine, wine.amount - 1);
                   },
                   onIncrement: () {
                     _updateWineAmount(wine, wine.amount + 1);
+                  },
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => WineDetailPage(wine: wine),
+                      ),
+                    );
+                    await _loadWines();
                   },
                 ),
               ),

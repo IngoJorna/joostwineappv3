@@ -235,11 +235,13 @@ class _AddWinePageState extends State<AddWinePage> {
                           );
                           if (widget.wineToEdit != null) {
                             await WineDatabase.updateWine(wine);
+                            widget.onWineAdded();
+                            Navigator.of(context).pop(wine);
                           } else {
                             await WineDatabase.insertWine(wine);
+                            widget.onWineAdded();
+                            Navigator.of(context).pop();
                           }
-                          widget.onWineAdded();
-                          Navigator.of(context).pop();
                         } catch (e) {
                           _showError('Failed to save wine.');
                         }
