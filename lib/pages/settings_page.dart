@@ -110,22 +110,83 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildThemeRadio(BuildContext context, String label, ThemeMode mode) {
-    return RadioListTile<ThemeMode>(
-      title: Text(label, style: TextStyle(color: AppColors.white(context))),
-      value: mode,
-      groupValue: _selectedMode,
-      onChanged: (val) {
-        if (val != null) {
-          setState(() {
-            _selectedMode = val;
-          });
-          widget.onThemeChanged(val);
-        }
+    final bool selected = _selectedMode == mode;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        setState(() {
+          _selectedMode = mode;
+        });
+        widget.onThemeChanged(mode);
       },
-      activeColor: kRedAccent,
-      tileColor: AppColors.inputFill(context),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.inputFill(context),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        child: Row(
+          children: [
+            _RelaxedThemeIndicator(selected: selected),
+            const SizedBox(width: 24),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: AppColors.white(context),
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                  fontSize: 18,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+}
+
+class _RelaxedThemeIndicator extends StatelessWidget {
+  final bool selected;
+  const _RelaxedThemeIndicator({required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? kRedAccent.withOpacity(0.12) : Colors.transparent,
+        border: Border.all(
+          color: selected ? kRedAccent : AppColors.white(context).withOpacity(0.35),
+          width: selected ? 3 : 2,
+        ),
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: kRedAccent.withOpacity(0.10),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : [],
+      ),
+      child: selected
+          ? Center(
+              child: Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: kRedAccent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            )
+          : null,
     );
   }
 }
