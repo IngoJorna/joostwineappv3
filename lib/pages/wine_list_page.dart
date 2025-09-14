@@ -8,9 +8,10 @@ import 'add_wine_page.dart';
 import 'wine_card.dart';
 
 import '../constants.dart';
+import 'package:multi_select_flutter/multi_select_flutter.dart';
 
 class WineListPage extends StatefulWidget {
-  const WineListPage({Key? key}) : super(key: key);
+  const WineListPage({super.key});
 
   @override
   @override
@@ -19,9 +20,9 @@ class WineListPage extends StatefulWidget {
 
 class WineListPageState extends State<WineListPage> {
   bool get _isFilterActive {
-    return _selectedKind != null ||
-        _selectedType != null ||
-        _selectedStorage != null ||
+    return _selectedKind.isNotEmpty ||
+        _selectedType.isNotEmpty ||
+        _selectedStorage.isNotEmpty ||
         _minPrice != null ||
         _maxPrice != null ||
         _sortCategory != null ||
@@ -42,9 +43,9 @@ class WineListPageState extends State<WineListPage> {
   List<Wine> _wines = [];
   String _searchQuery = '';
   // Filter state
-  String? _selectedKind;
-  String? _selectedType;
-  String? _selectedStorage;
+  List<String> _selectedKind = [];
+  List<String> _selectedType = [];
+  List<String> _selectedStorage = [];
   double? _minPrice, _maxPrice;
   String? _sortCategory, _sortDirection;
 
@@ -115,9 +116,8 @@ class WineListPageState extends State<WineListPage> {
         wine.country.toLowerCase().contains(query)
       ).toList();
     }
-    if (_selectedKind != null) {
-      String normalizeKind(String? kind) {
-        if (kind == null) return '';
+    if (_selectedKind.isNotEmpty) {
+      String normalizeKind(String kind) {
         // Remove accents and lowercase
         return kind
           .toLowerCase()
@@ -126,14 +126,14 @@ class WineListPageState extends State<WineListPage> {
           .replaceAll('ê', 'e')
           .replaceAll('ë', 'e');
       }
-      final selectedKindNorm = normalizeKind(_selectedKind);
-      filteredWines = filteredWines.where((wine) => normalizeKind(wine.kind) == selectedKindNorm).toList();
+      final selectedKindNorms = _selectedKind.map(normalizeKind).toSet();
+      filteredWines = filteredWines.where((wine) => selectedKindNorms.contains(normalizeKind(wine.kind))).toList();
     }
-    if (_selectedType != null) {
-      filteredWines = filteredWines.where((wine) => wine.type == _selectedType).toList();
+    if (_selectedType.isNotEmpty) {
+      filteredWines = filteredWines.where((wine) => _selectedType.contains(wine.type)).toList();
     }
-    if (_selectedStorage != null) {
-      filteredWines = filteredWines.where((wine) => wine.storage == _selectedStorage).toList();
+    if (_selectedStorage.isNotEmpty) {
+      filteredWines = filteredWines.where((wine) => _selectedStorage.contains(wine.storage)).toList();
     }
     if (_minPrice != null) {
       filteredWines = filteredWines.where((wine) => wine.price >= _minPrice!).toList();
@@ -369,7 +369,7 @@ class WineListPageState extends State<WineListPage> {
   }
 
   void _showFilterDialog(BuildContext context) {
-  final kinds = ['Red', 'White', 'Rosé'];
+  final kinds = ['Red', 'White', 'Rose'];
   final types = ['Standard', 'Dessert', 'Sparkling'];
   final storages = ['Standard', 'Preserve', 'Archive'];
 
@@ -404,9 +404,117 @@ class WineListPageState extends State<WineListPage> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                _styledDropdown('Kind', kinds, _selectedKind, (val) => setState(() => _selectedKind = val)),
-                _styledDropdown('Type', types, _selectedType, (val) => setState(() => _selectedType = val)),
-                _styledDropdown('Storage', storages, _selectedStorage, (val) => setState(() => _selectedStorage = val)),
+                MultiSelectDialogField<String>(
+                  items: [
+                    MultiSelectItem<String>('Red', 'Red'),
+                    MultiSelectItem<String>('White', 'White'),
+                    MultiSelectItem<String>('Rose', 'Rose'),
+                    ...kinds.where((k) => k != 'Red' && k != 'White' && k != 'Rose' && k != 'Rosé').map((e) => MultiSelectItem<String>(e == 'Rosé' ? 'Rose' : e, e == 'Rosé' ? 'Rose' : e)),
+                  ],
+                  title: Text('Kind', style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold)),
+                  selectedColor: kRedAccent,
+                  decoration: BoxDecoration(
+                    color: AppColors.inputFill(context),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border(context), width: 1),
+                  ),
+                  buttonIcon: Icon(Icons.wine_bar, color: AppColors.white70(context)),
+                  buttonText: Text(
+                    _selectedKind.isEmpty ? 'Select Kind' : _selectedKind.join(', '),
+                    style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.w600, fontSize: 16),
+                  ),
+                  initialValue: _selectedKind,
+                  onConfirm: (values) => setState(() => _selectedKind = List<String>.from(values)),
+                  chipDisplay: MultiSelectChipDisplay.none(),
+                  dialogWidth: MediaQuery.of(context).size.width * 0.85,
+                  dialogHeight: 300,
+                  barrierColor: Colors.black54,
+                  // separateSelectedItems removed to keep order fixed
+                  backgroundColor: AppColors.dialog(context),
+                  itemsTextStyle: TextStyle(
+                    color: AppColors.white(context),
+                  ),
+                  checkColor: AppColors.white(context),
+                  selectedItemsTextStyle: TextStyle(
+                    color: kRedAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  // Customization for checkbox and selected item appearance
+                  // dialogListType and selectedItemBuilder not supported, removed. Popup will use improved color and text styling above.
+                ),
+                SizedBox(height: 8),
+                MultiSelectDialogField<String>(
+                  items: [
+                    MultiSelectItem<String>('Standard', 'Standard'),
+                    MultiSelectItem<String>('Dessert', 'Dessert'),
+                    MultiSelectItem<String>('Sparkling', 'Sparkling'),
+                  ],
+                  title: Text('Type', style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold)),
+                  selectedColor: kRedAccent,
+                  decoration: BoxDecoration(
+                    color: AppColors.inputFill(context),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border(context), width: 1),
+                  ),
+                  buttonIcon: Icon(Icons.category, color: AppColors.white70(context)),
+                  buttonText: Text(
+                    _selectedType.isEmpty ? 'Select Type' : _selectedType.join(', '),
+                    style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.w600, fontSize: 16),
+                  ),
+                  initialValue: _selectedType,
+                  onConfirm: (values) => setState(() => _selectedType = List<String>.from(values)),
+                  chipDisplay: MultiSelectChipDisplay.none(),
+                  dialogWidth: MediaQuery.of(context).size.width * 0.85,
+                  dialogHeight: 200,
+                  barrierColor: Colors.black54,
+                  // separateSelectedItems removed to keep order fixed
+                  backgroundColor: AppColors.dialog(context),
+                  itemsTextStyle: TextStyle(
+                    color: AppColors.white(context),
+                  ),
+                  selectedItemsTextStyle: TextStyle(
+                    color: kRedAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  checkColor: AppColors.white(context),
+                ),
+                SizedBox(height: 8),
+                MultiSelectDialogField<String>(
+                  items: [
+                    MultiSelectItem<String>('Standard', 'Standard'),
+                    MultiSelectItem<String>('Preserve', 'Preserve'),
+                    MultiSelectItem<String>('Archive', 'Archive'),
+                  ],
+                  title: Text('Storage', style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold)),
+                  selectedColor: kRedAccent,
+                  decoration: BoxDecoration(
+                    color: AppColors.inputFill(context),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border(context), width: 1),
+                  ),
+                  buttonIcon: Icon(Icons.store, color: AppColors.white70(context)),
+                  buttonText: Text(
+                    _selectedStorage.isEmpty ? 'Select Storage' : _selectedStorage.join(', '),
+                    style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.w600, fontSize: 16),
+                  ),
+                  initialValue: _selectedStorage,
+                  onConfirm: (values) => setState(() => _selectedStorage = List<String>.from(values)),
+                  chipDisplay: MultiSelectChipDisplay.none(),
+                  dialogWidth: MediaQuery.of(context).size.width * 0.85,
+                  dialogHeight: 200,
+                  barrierColor: Colors.black54,
+                  // separateSelectedItems removed to keep order fixed
+                  backgroundColor: AppColors.dialog(context),
+                  itemsTextStyle: TextStyle(
+                    color: AppColors.white(context),
+                  ),
+                  selectedItemsTextStyle: TextStyle(
+                    color: kRedAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  checkColor: AppColors.white(context),
+                ),
+                SizedBox(height: 8),
                 const SizedBox(height: 16),
                 Text('Sort by', style: TextStyle(color: AppColors.white70(context))),
                 const SizedBox(height: 8),
@@ -504,9 +612,9 @@ class WineListPageState extends State<WineListPage> {
                     ),
                     onPressed: () {
                       setState(() {
-                        _selectedKind = null;
-                        _selectedType = null;
-                        _selectedStorage = null;
+                        _selectedKind = [];
+                        _selectedType = [];
+                        _selectedStorage = [];
                         _minPrice = null;
                         _maxPrice = null;
                         _sortCategory = null;
@@ -526,6 +634,8 @@ class WineListPageState extends State<WineListPage> {
     );
   }
 
+  // _styledDropdown is still used for sort and direction, so keep it for those fields only.
+  // The kind, type, and storage filters now use MultiSelectDialogField above.
   Widget _styledDropdown(String label, List<String> items, String? selected, ValueChanged<String?> onChanged) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
@@ -542,7 +652,7 @@ class WineListPageState extends State<WineListPage> {
           ), dialogTheme: DialogThemeData(backgroundColor: AppColors.dialog(context)),
         ),
         child: DropdownButtonFormField<String?>(
-          initialValue: selected,
+          value: selected,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: label,

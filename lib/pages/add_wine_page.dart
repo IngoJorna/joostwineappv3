@@ -155,7 +155,7 @@ class _AddWinePageState extends State<AddWinePage> {
                               child: Text('Kind', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                             const SizedBox(height: 4),
-                            _buildDropdownField('Kind', _kind, ['Red', 'White', 'Rosé'], (v) => setState(() => _kind = v)),
+                            _buildDropdownField('Kind', _kind, ['Red', 'White', 'Rose'], (v) => setState(() => _kind = v)),
                             const SizedBox(height: 16),
                             Align(
                               alignment: Alignment.centerLeft,

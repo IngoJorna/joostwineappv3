@@ -27,7 +27,6 @@ class WineCard extends StatelessWidget {
         iconColor = AppColors.white(context);
         break;
       case 'rose':
-      case 'rosé':
         iconColor = kPinkAccent;
         break;
       case 'red':

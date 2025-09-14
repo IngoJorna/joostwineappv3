@@ -38,9 +38,9 @@ class _SettingsPageState extends State<SettingsPage> {
         map[header[j].toString()] = row[j];
       }
       try {
-        // Normalize kind: treat 'Rosé' and 'rose' as 'Rose'
+  // Normalize kind: treat 'Rosé' and 'rose' as 'Rose'
         String kind = (map['kind'] ?? '').toString().trim();
-        if (kind.toLowerCase() == 'rosé' || kind.toLowerCase() == 'rose') {
+  if (kind.toLowerCase() == 'rosé' || kind.toLowerCase() == 'rose') {
           kind = 'Rose';
         }
         wines.add(Wine(
