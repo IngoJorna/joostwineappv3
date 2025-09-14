@@ -42,6 +42,8 @@ dependencies:
   share_plus: ^11.1.0
   flutter_slidable: ^4.0.1
   firebase_auth: ^6.0.2
+  file_picker: ^10.3.3
+  csv: ^6.0.0
 
 dev_dependencies:
   flutter_test:

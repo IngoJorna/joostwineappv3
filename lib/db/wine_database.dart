@@ -81,6 +81,32 @@ class Wine {
 }
 
 class WineDatabase {
+    /// Checks if the CSV header is compatible with the Wine fields
+    static bool isCsvHeaderCompatible(List<dynamic> header) {
+      const requiredFields = [
+        'name', 'year', 'price', 'kind', 'type', 'winery', 'grape',
+        'region', 'country', 'storage', 'amount', 'comment', 'imageFront', 'imageBack'
+      ];
+      // All required fields must be present in the header
+      return requiredFields.every((field) => header.contains(field));
+    }
+
+    /// Bulk insert wines, returns the number of successfully inserted rows
+    static Future<int> insertWinesBulk(List<Wine> wines) async {
+      int count = 0;
+      final db = await database;
+      final batch = db.batch();
+      for (final wine in wines) {
+        batch.insert('wines', wine.toMap());
+      }
+      try {
+        final results = await batch.commit(noResult: false);
+        count = results.length;
+      } catch (e) {
+        print('Error in bulk insert: $e');
+      }
+      return count;
+    }
   static Future<void> deleteWine(int id) async {
     try {
       final db = await database;

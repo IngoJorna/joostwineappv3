@@ -10,13 +10,14 @@ import 'wine_card.dart';
 import '../constants.dart';
 
 class WineListPage extends StatefulWidget {
-  const WineListPage({super.key});
+  const WineListPage({Key? key}) : super(key: key);
 
   @override
-  State<WineListPage> createState() => _WineListPageState();
+  @override
+  WineListPageState createState() => WineListPageState();
 }
 
-class _WineListPageState extends State<WineListPage> {
+class WineListPageState extends State<WineListPage> {
   bool get _isFilterActive {
     return _selectedKind != null ||
         _selectedType != null ||
@@ -50,7 +51,7 @@ class _WineListPageState extends State<WineListPage> {
   @override
   void initState() {
     super.initState();
-    _loadWines();
+  loadWines();
   }
 
   @override
@@ -63,7 +64,7 @@ class _WineListPageState extends State<WineListPage> {
     ));
   }
 
-  Future<void> _loadWines() async {
+  Future<void> loadWines() async {
     try {
   final wines = await WineDatabase.getWines();
       setState(() {
@@ -95,7 +96,7 @@ class _WineListPageState extends State<WineListPage> {
         imageBack: wine.imageBack,
       );
       await WineDatabase.updateWineAmount(updatedWine);
-      await _loadWines();
+  await loadWines();
     } catch (e) {
       _showError('Failed to update wine amount.', e);
     }
@@ -304,7 +305,7 @@ class _WineListPageState extends State<WineListPage> {
                         if (confirm == true && wine.id != null) {
                           try {
                             await WineDatabase.deleteWine(wine.id!);
-                            await _loadWines();
+                            await loadWines();
                           } catch (e) {
                             _showError('Failed to delete wine.');
                           }
@@ -332,7 +333,7 @@ class _WineListPageState extends State<WineListPage> {
                         builder: (context) => WineDetailPage(wine: wine),
                       ),
                     );
-                    await _loadWines();
+                    await loadWines();
                   },
                 ),
               ),
@@ -345,7 +346,7 @@ class _WineListPageState extends State<WineListPage> {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) => AddWinePage(
-                onWineAdded: _loadWines,
+                onWineAdded: loadWines,
               ),
             ),
           );

@@ -56,10 +56,23 @@ class _MyAppState extends State<MyApp> {
 }
 
 
-class HomePage extends StatelessWidget {
+
+class HomePage extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeChanged;
   const HomePage({super.key, required this.themeMode, required this.onThemeChanged});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final GlobalKey<WineListPageState> _wineListKey = GlobalKey<WineListPageState>();
+
+  void _handleWinesImported() {
+    // Call reload on WineListPage
+    _wineListKey.currentState?.loadWines();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +94,11 @@ class HomePage extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => SettingsPage(themeMode: themeMode, onThemeChanged: onThemeChanged),
+                        builder: (context) => SettingsPage(
+                          themeMode: widget.themeMode,
+                          onThemeChanged: widget.onThemeChanged,
+                          onWinesImported: _handleWinesImported,
+                        ),
                       ),
                     );
                   },
@@ -116,7 +133,7 @@ class HomePage extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-  body: const WineListPage(),
+      body: WineListPage(key: _wineListKey),
     );
   }
 }
