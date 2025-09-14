@@ -132,16 +132,36 @@ class _AddWinePageState extends State<AddWinePage> {
                               ],
                             ),
                             const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Name', style: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildTextField('Name', initialValue: _name, onChanged: (v) => _name = v, validator: (v) => v == null || v.isEmpty ? 'Required' : null),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Year', style: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildTextField('Year',
                               initialValue: _year.toString(),
                               keyboardType: TextInputType.number,
                               onChanged: (v) => _year = int.tryParse(v) ?? _year,
                               validator: (v) => v == null || v.isEmpty ? 'Required' : null),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Kind', style: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildDropdownField('Kind', _kind, ['Red', 'White', 'Rosé'], (v) => setState(() => _kind = v)),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Amount', style: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildTextField('Amount',
                               initialValue: _amount.toString(),
                               keyboardType: TextInputType.number,
@@ -173,18 +193,53 @@ class _AddWinePageState extends State<AddWinePage> {
                               ],
                             ),
                             const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Type', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildDropdownField('Type', _type.isEmpty ? 'Standard' : _type, ['Standard', 'Dessert', 'Sparkling'], (v) => setState(() => _type = v)),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Winery', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildTextField('Winery', initialValue: _winery, onChanged: (v) => _winery = v),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Grape', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildTextField('Grape', initialValue: _grape, onChanged: (v) => _grape = v),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Region', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildTextField('Region', initialValue: _region, onChanged: (v) => _region = v),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Country', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildTextField('Country', initialValue: _country, onChanged: (v) => _country = v),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Storage', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildDropdownField('Storage', _storage.isEmpty ? 'Standard' : _storage, ['Standard', 'Preserve', 'Archive'], (v) => setState(() => _storage = v)),
                             const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Price (€)', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                            const SizedBox(height: 4),
                             _buildTextField('Price (€)',
                               initialValue: _price.toString(),
                               keyboardType: TextInputType.number,
@@ -192,6 +247,11 @@ class _AddWinePageState extends State<AddWinePage> {
                             const SizedBox(height: 24),
                             Divider(thickness: 1, height: 1, color: AppColors.white54(context)),
                             const SizedBox(height: 24),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Images', style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold, fontSize: 14)),
+                            ),
+                            const SizedBox(height: 8),
                             Text('Images', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
                             const SizedBox(height: 16),
                             Row(
@@ -202,6 +262,11 @@ class _AddWinePageState extends State<AddWinePage> {
                               ],
                             ),
                             const SizedBox(height: 24),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Comment', style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold, fontSize: 14)),
+                            ),
+                            const SizedBox(height: 8),
                             Text('Comment', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
                             const SizedBox(height: 16),
                             _buildTextField('Comment',
@@ -282,13 +347,46 @@ class _AddWinePageState extends State<AddWinePage> {
   }
 
     Widget _buildTextField(String label, {String? initialValue, TextInputType? keyboardType, int maxLines = 1, void Function(String)? onChanged, String? Function(String?)? validator}) {
+      // Use more descriptive hint text based on label
+      String hint = label;
+      switch (label.toLowerCase()) {
+        case 'name':
+          hint = 'Input name here...';
+          break;
+        case 'year':
+          hint = 'Input year here...';
+          break;
+        case 'amount':
+          hint = 'Input amount here...';
+          break;
+        case 'winery':
+          hint = 'Input winery here...';
+          break;
+        case 'grape':
+          hint = 'Input grape here...';
+          break;
+        case 'region':
+          hint = 'Input region here...';
+          break;
+        case 'country':
+          hint = 'Input country here...';
+          break;
+        case 'price (€)':
+          hint = 'Input price here...';
+          break;
+        case 'comment':
+          hint = 'Input comment here...';
+          break;
+        default:
+          hint = 'Input $label here...';
+      }
       return TextFormField(
         initialValue: initialValue,
         keyboardType: keyboardType,
         maxLines: maxLines,
         style: TextStyle(color: AppColors.white(context)),
         decoration: InputDecoration(
-          hintText: label,
+          hintText: hint,
           hintStyle: TextStyle(color: AppColors.white54(context)),
           filled: true,
           fillColor: AppColors.inputFill(context),
