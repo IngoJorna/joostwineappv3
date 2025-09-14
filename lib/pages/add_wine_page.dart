@@ -134,14 +134,14 @@ class _AddWinePageState extends State<AddWinePage> {
                             const SizedBox(height: 12),
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: Text('Name', style: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                              child: Text('Name', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                             const SizedBox(height: 4),
                             _buildTextField('Name', initialValue: _name, onChanged: (v) => _name = v, validator: (v) => v == null || v.isEmpty ? 'Required' : null),
                             const SizedBox(height: 16),
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: Text('Year', style: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                              child: Text('Year', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                             const SizedBox(height: 4),
                             _buildTextField('Year',
@@ -152,14 +152,14 @@ class _AddWinePageState extends State<AddWinePage> {
                             const SizedBox(height: 16),
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: Text('Kind', style: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                              child: Text('Kind', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                             const SizedBox(height: 4),
                             _buildDropdownField('Kind', _kind, ['Red', 'White', 'Rosé'], (v) => setState(() => _kind = v)),
                             const SizedBox(height: 16),
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: Text('Amount', style: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                              child: Text('Amount', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                             const SizedBox(height: 4),
                             _buildTextField('Amount',
@@ -247,11 +247,6 @@ class _AddWinePageState extends State<AddWinePage> {
                             const SizedBox(height: 24),
                             Divider(thickness: 1, height: 1, color: AppColors.white54(context)),
                             const SizedBox(height: 24),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text('Images', style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold, fontSize: 14)),
-                            ),
-                            const SizedBox(height: 8),
                             Text('Images', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
                             const SizedBox(height: 16),
                             Row(
@@ -262,11 +257,6 @@ class _AddWinePageState extends State<AddWinePage> {
                               ],
                             ),
                             const SizedBox(height: 24),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text('Comment', style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold, fontSize: 14)),
-                            ),
-                            const SizedBox(height: 8),
                             Text('Comment', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.white(context), fontWeight: FontWeight.bold)),
                             const SizedBox(height: 16),
                             _buildTextField('Comment',

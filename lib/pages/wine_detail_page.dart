@@ -124,23 +124,39 @@ class _WineDetailPageState extends State<WineDetailPage> {
                       ),
                       const SizedBox(height: 16),
                       // Swipeable images
-                      if ((wine.imageFront != null && wine.imageFront!.isNotEmpty) || (wine.imageBack != null && wine.imageBack!.isNotEmpty))
-                        Center(
-                          child: SizedBox(
-                            height: 180,
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                return ConstrainedBox(
-                                  constraints: const BoxConstraints(maxHeight: 180),
-                                  child: _swipeableImages(context, [
-                                    if (wine.imageFront != null && wine.imageFront!.isNotEmpty) wine.imageFront!,
-                                    if (wine.imageBack != null && wine.imageBack!.isNotEmpty) wine.imageBack!,
-                                  ]),
-                                );
-                              },
+                        if ((wine.imageFront != null && wine.imageFront!.isNotEmpty) || (wine.imageBack != null && wine.imageBack!.isNotEmpty))
+                          Center(
+                            child: SizedBox(
+                              height: 260,
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  return ConstrainedBox(
+                                    constraints: const BoxConstraints(maxHeight: 260),
+                                    child: _swipeableImages(context, [
+                                      if (wine.imageFront != null && wine.imageFront!.isNotEmpty) wine.imageFront!,
+                                      if (wine.imageBack != null && wine.imageBack!.isNotEmpty) wine.imageBack!,
+                                    ]),
+                                  );
+                                },
+                              ),
+                            ),
+                          )
+                        else
+                          Center(
+                            child: SizedBox(
+                              height: 48,
+                              child: Center(
+                                child: Text(
+                                  '-',
+                                  style: TextStyle(
+                                    color: AppColors.white70(context),
+                                    fontSize: 48,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
                       const SizedBox(height: 16),
                       // Year and kind as a single text line
                       const SizedBox(height: 8),
@@ -205,7 +221,7 @@ class _WineDetailPageState extends State<WineDetailPage> {
 
   Widget _swipeableImages(BuildContext context, List<String> imagePaths) {
     return SizedBox(
-      height: 180,
+      height: 240,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

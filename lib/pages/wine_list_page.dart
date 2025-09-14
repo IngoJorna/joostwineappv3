@@ -188,7 +188,7 @@ class _WineListPageState extends State<WineListPage> {
                           Expanded(
                             child: TextField(
                               decoration: InputDecoration(
-                                hintText: 'Search...',
+                                hintText: 'Search anything...',
                                 prefixIcon: Icon(Icons.search, color: AppColors.white70(context)),
                                 filled: true,
                                 fillColor: AppColors.inputFill(context),
