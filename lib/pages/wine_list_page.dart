@@ -116,7 +116,18 @@ class WineListPageState extends State<WineListPage> {
       ).toList();
     }
     if (_selectedKind != null) {
-      filteredWines = filteredWines.where((wine) => wine.kind == _selectedKind).toList();
+      String normalizeKind(String? kind) {
+        if (kind == null) return '';
+        // Remove accents and lowercase
+        return kind
+          .toLowerCase()
+          .replaceAll('é', 'e')
+          .replaceAll('è', 'e')
+          .replaceAll('ê', 'e')
+          .replaceAll('ë', 'e');
+      }
+      final selectedKindNorm = normalizeKind(_selectedKind);
+      filteredWines = filteredWines.where((wine) => normalizeKind(wine.kind) == selectedKindNorm).toList();
     }
     if (_selectedType != null) {
       filteredWines = filteredWines.where((wine) => wine.type == _selectedType).toList();
