@@ -272,6 +272,12 @@ class _WineDetailPageState extends State<WineDetailPage> {
   }
 
   Widget _detailTile(String label, String value, {bool large = false}) {
+    String displayValue = value;
+    if ((label == 'Type' || label == 'Storage') && (value.isEmpty || value == '-' || value == 'Standard')) {
+      displayValue = 'Standard';
+    } else if (value.isEmpty) {
+      displayValue = '-';
+    }
     return Container(
       decoration: BoxDecoration(
         color: AppColors.card(context),
@@ -294,7 +300,7 @@ class _WineDetailPageState extends State<WineDetailPage> {
           Text(label, style: TextStyle(color: AppColors.white70(context), fontSize: large ? 17 : 13, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
           const SizedBox(height: 8),
           Text(
-            value.isEmpty ? '-' : value,
+            displayValue,
             style: TextStyle(
               color: AppColors.white(context),
               fontSize: large ? 22 : 16,

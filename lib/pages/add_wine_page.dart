@@ -27,12 +27,12 @@ class _AddWinePageState extends State<AddWinePage> {
   int _year = DateTime.now().year;
   double _price = 0.0;
   String _kind = 'Red';
-  String _type = '';
+  String _type = 'Standard';
   String _winery = '';
   String _grape = '';
   String _region = '';
   String _country = '';
-  String _storage = '';
+  String _storage = 'Standard';
   int _amount = 1;
   String _comment = '';
   File? _imageFrontFile;
@@ -198,7 +198,7 @@ class _AddWinePageState extends State<AddWinePage> {
                               child: Text('Type', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                             const SizedBox(height: 4),
-                            _buildDropdownField('Type', _type.isEmpty ? 'Standard' : _type, ['Standard', 'Dessert', 'Sparkling'], (v) => setState(() => _type = v)),
+                            _buildDropdownField('Type', _type, ['Standard', 'Dessert', 'Sparkling'], (v) => setState(() => _type = v)),
                             const SizedBox(height: 16),
                             Align(
                               alignment: Alignment.centerLeft,
@@ -233,7 +233,7 @@ class _AddWinePageState extends State<AddWinePage> {
                               child: Text('Storage', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                             const SizedBox(height: 4),
-                            _buildDropdownField('Storage', _storage.isEmpty ? 'Standard' : _storage, ['Standard', 'Preserve', 'Archive'], (v) => setState(() => _storage = v)),
+                            _buildDropdownField('Storage', _storage, ['Standard', 'Preserve', 'Archive'], (v) => setState(() => _storage = v)),
                             const SizedBox(height: 16),
                             Align(
                               alignment: Alignment.centerLeft,
@@ -392,6 +392,8 @@ class _AddWinePageState extends State<AddWinePage> {
     }
 
     Widget _buildDropdownField(String label, String value, List<String> items, void Function(String) onChanged) {
+      // If value is not in items, default to first item (usually 'Standard')
+      final safeValue = items.contains(value) ? value : items.first;
       return DropdownButtonFormField<String>(
         decoration: InputDecoration(
           hintText: label,
@@ -406,7 +408,7 @@ class _AddWinePageState extends State<AddWinePage> {
         ),
         dropdownColor: AppColors.inputFill(context),
         style: TextStyle(color: AppColors.white(context)),
-        initialValue: value,
+        initialValue: safeValue,
         items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: TextStyle(color: AppColors.white(context))))).toList(),
         onChanged: (v) { if (v != null) onChanged(v); },
         borderRadius: BorderRadius.circular(16),

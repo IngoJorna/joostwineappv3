@@ -17,6 +17,15 @@ class WineListPage extends StatefulWidget {
 }
 
 class _WineListPageState extends State<WineListPage> {
+  bool get _isFilterActive {
+    return _selectedKind != null ||
+        _selectedType != null ||
+        _selectedStorage != null ||
+        _minPrice != null ||
+        _maxPrice != null ||
+        _sortCategory != null ||
+        _sortDirection != null;
+  }
   void _showError(String message, [Object? error]) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -218,10 +227,27 @@ class _WineListPageState extends State<WineListPage> {
                           const SizedBox(width: 8),
                           Material(
                             color: Colors.transparent,
-                            child: IconButton(
-                              icon: Icon(Icons.filter_list, color: AppColors.white70(context)),
-                              tooltip: 'Filter',
-                              onPressed: () => _showFilterDialog(context),
+                            child: Stack(
+                              children: [
+                                IconButton(
+                                  icon: Icon(Icons.filter_list, color: AppColors.white70(context)),
+                                  tooltip: 'Filter',
+                                  onPressed: () => _showFilterDialog(context),
+                                ),
+                                if (_isFilterActive)
+                                  Positioned(
+                                    right: 8,
+                                    top: 8,
+                                    child: Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                         ],
