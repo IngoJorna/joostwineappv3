@@ -182,176 +182,193 @@ class WineListPageState extends State<WineListPage> {
         return _sortDirection == 'Ascending' ? cmp : -cmp;
       });
     }
+
     return Scaffold(
       backgroundColor: AppColors.background(context),
-      body: ListView.builder(
-        padding: EdgeInsets.only(top: 0),
-        itemCount: filteredWines.length + 2, // +1 for search/filter, +1 for spacing
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            // Search bar and filter button
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 0,
-                top: MediaQuery.of(context).padding.top + 20,
-                right: 16,
+      body: filteredWines.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                child: Text(
+                  'Press on the Add Wine button on the bottom right to add your first wine to your list!',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.white70(context),
+                  ),
+                ),
               ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  double maxWidth = 500;
-                  double width = constraints.maxWidth < maxWidth ? constraints.maxWidth : maxWidth;
-                  return Center(
-                    child: SizedBox(
-                      width: width,
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: TextField(
-                              decoration: InputDecoration(
-                                hintText: 'Search anything...',
-                                prefixIcon: Icon(Icons.search, color: AppColors.white70(context)),
-                                filled: true,
-                                fillColor: AppColors.inputFill(context),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: BorderSide(color: AppColors.border(context), width: 1),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: BorderSide(color: AppColors.border(context), width: 1),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: BorderSide(color: AppColors.focusedBorder(context), width: 1.5),
-                                ),
-                                hintStyle: TextStyle(color: AppColors.white70(context)),
-                              ),
-                              style: TextStyle(color: AppColors.white(context)),
-                              onChanged: (value) {
-                                setState(() {
-                                  _searchQuery = value;
-                                });
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const SizedBox(width: 8),
-                          Material(
-                            color: Colors.transparent,
-                            child: Stack(
+            )
+          : ListView.builder(
+              padding: EdgeInsets.only(top: 0),
+              itemCount: filteredWines.length + 3, // +1 for search/filter, +1 for spacing, +1 for bottom space
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  // Search bar and filter button
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      left: 0,
+                      top: MediaQuery.of(context).padding.top + 20,
+                      right: 16,
+                    ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        double maxWidth = 500;
+                        double width = constraints.maxWidth < maxWidth ? constraints.maxWidth : maxWidth;
+                        return Center(
+                          child: SizedBox(
+                            width: width,
+                            child: Row(
                               children: [
-                                IconButton(
-                                  icon: Icon(Icons.filter_list, color: AppColors.white70(context)),
-                                  tooltip: 'Filter',
-                                  onPressed: () => _showFilterDialog(context),
-                                ),
-                                if (_isFilterActive)
-                                  Positioned(
-                                    right: 8,
-                                    top: 8,
-                                    child: Container(
-                                      width: 10,
-                                      height: 10,
-                                      decoration: BoxDecoration(
-                                        color: Colors.red,
-                                        shape: BoxShape.circle,
+                                const SizedBox(width: 20),
+                                Expanded(
+                                  child: TextField(
+                                    decoration: InputDecoration(
+                                      hintText: 'Search anything...',
+                                      prefixIcon: Icon(Icons.search, color: AppColors.white70(context)),
+                                      filled: true,
+                                      fillColor: AppColors.inputFill(context),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: BorderSide(color: AppColors.border(context), width: 1),
                                       ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: BorderSide(color: AppColors.border(context), width: 1),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: BorderSide(color: AppColors.focusedBorder(context), width: 1.5),
+                                      ),
+                                      hintStyle: TextStyle(color: AppColors.white70(context)),
                                     ),
+                                    style: TextStyle(color: AppColors.white(context)),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _searchQuery = value;
+                                      });
+                                    },
                                   ),
+                                ),
+                                const SizedBox(width: 8),
+                                const SizedBox(width: 8),
+                                Material(
+                                  color: Colors.transparent,
+                                  child: Stack(
+                                    children: [
+                                      IconButton(
+                                        icon: Icon(Icons.filter_list, color: AppColors.white70(context)),
+                                        tooltip: 'Filter',
+                                        onPressed: () => _showFilterDialog(context),
+                                      ),
+                                      if (_isFilterActive)
+                                        Positioned(
+                                          right: 8,
+                                          top: 8,
+                                          child: Container(
+                                            width: 10,
+                                            height: 10,
+                                            decoration: BoxDecoration(
+                                              color: Colors.red,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
                           ),
+                        );
+                      },
+                    ),
+                  );
+                } else if (index == 1) {
+                  return const SizedBox(height: 4);
+                } else if (index == filteredWines.length + 2) {
+                  // Extra space at the bottom
+                  return const SizedBox(height: 80);
+                } else {
+                  final wine = filteredWines[index - 2];
+                  // Icon color is now handled inside WineCard
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Slidable(
+                      key: ValueKey(wine.id),
+                      endActionPane: ActionPane(
+                        motion: const DrawerMotion(),
+                        extentRatio: 0.45,
+                        children: [
+                          SlidableAction(
+                            onPressed: (context) async {
+                              final shareText = '${wine.name} (${wine.year})\n${wine.kind} - ${wine.type}\n${wine.winery}, ${wine.region}, ${wine.country}';
+                              await Share.share(shareText);
+                            },
+                            backgroundColor: AppColors.inputFill(context),
+                            foregroundColor: AppColors.white(context),
+                            icon: Icons.share,
+                            label: 'Share',
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          SlidableAction(
+                            onPressed: (context) async {
+                              final confirm = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  backgroundColor: AppColors.dialog(context),
+                                  title: Text('Delete Wine', style: TextStyle(color: AppColors.white(context))),
+                                  content: Text('Are you sure you want to delete "${wine.name}"?', style: TextStyle(color: AppColors.white70(context))),
+                                  actions: [
+                                    TextButton(
+                                      child: Text('Cancel', style: TextStyle(color: AppColors.white70(context))),
+                                      onPressed: () => Navigator.of(context).pop(false),
+                                    ),
+                                    TextButton(
+                                      child: const Text('Delete', style: TextStyle(color: kRedAccent)),
+                                      onPressed: () => Navigator.of(context).pop(true),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirm == true && wine.id != null) {
+                                try {
+                                  await WineDatabase.deleteWine(wine.id!);
+                                  await loadWines();
+                                } catch (e) {
+                                  _showError('Failed to delete wine.');
+                                }
+                              }
+                            },
+                            backgroundColor: kRedAccent,
+                            foregroundColor: AppColors.white(context),
+                            icon: Icons.delete,
+                            label: 'Delete',
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                         ],
+                      ),
+                      child: WineCard(
+                        wine: wine,
+                        onDecrement: () {
+                          _updateWineAmount(wine, wine.amount - 1);
+                        },
+                        onIncrement: () {
+                          _updateWineAmount(wine, wine.amount + 1);
+                        },
+                        onTap: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => WineDetailPage(wine: wine),
+                            ),
+                          );
+                          await loadWines();
+                        },
                       ),
                     ),
                   );
-                },
-              ),
-            );
-          } else if (index == 1) {
-            return const SizedBox(height: 4);
-          } else {
-            final wine = filteredWines[index - 2];
-            // Icon color is now handled inside WineCard
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Slidable(
-                key: ValueKey(wine.id),
-                endActionPane: ActionPane(
-                  motion: const DrawerMotion(),
-                  extentRatio: 0.45,
-                  children: [
-                    SlidableAction(
-                      onPressed: (context) async {
-                        final shareText = '${wine.name} (${wine.year})\n${wine.kind} - ${wine.type}\n${wine.winery}, ${wine.region}, ${wine.country}';
-                        await Share.share(shareText);
-                      },
-                      backgroundColor: AppColors.inputFill(context),
-                      foregroundColor: AppColors.white(context),
-                      icon: Icons.share,
-                      label: 'Share',
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    SlidableAction(
-                      onPressed: (context) async {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            backgroundColor: AppColors.dialog(context),
-                            title: Text('Delete Wine', style: TextStyle(color: AppColors.white(context))),
-                            content: Text('Are you sure you want to delete "${wine.name}"?', style: TextStyle(color: AppColors.white70(context))),
-                            actions: [
-                              TextButton(
-                                child: Text('Cancel', style: TextStyle(color: AppColors.white70(context))),
-                                onPressed: () => Navigator.of(context).pop(false),
-                              ),
-                              TextButton(
-                                child: const Text('Delete', style: TextStyle(color: kRedAccent)),
-                                onPressed: () => Navigator.of(context).pop(true),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (confirm == true && wine.id != null) {
-                          try {
-                            await WineDatabase.deleteWine(wine.id!);
-                            await loadWines();
-                          } catch (e) {
-                            _showError('Failed to delete wine.');
-                          }
-                        }
-                      },
-                      backgroundColor: kRedAccent,
-                      foregroundColor: AppColors.white(context),
-                      icon: Icons.delete,
-                      label: 'Delete',
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ],
-                ),
-                child: WineCard(
-                  wine: wine,
-                  onDecrement: () {
-                    _updateWineAmount(wine, wine.amount - 1);
-                  },
-                  onIncrement: () {
-                    _updateWineAmount(wine, wine.amount + 1);
-                  },
-                  onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => WineDetailPage(wine: wine),
-                      ),
-                    );
-                    await loadWines();
-                  },
-                ),
-              ),
-            );
-          }
-        },
-      ),
+                }
+              },
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.of(context).push(

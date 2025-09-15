@@ -30,7 +30,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingSlide(
       icons: [Icons.wine_bar, Icons.info_outline],
       title: 'View Wine Details',
-      description: 'See detailed information and tasting notes for each wine.',
+      description: 'See detailed information and comments for each wine.',
     ),
     _OnboardingSlide(
       icons: [Icons.filter_list, Icons.search],
@@ -38,14 +38,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       description: 'Quickly filter and search wines to find what you want.',
     ),
     _OnboardingSlide(
-      icons: [Icons.favorite, Icons.star],
-      title: 'Rate & Favorite',
-      description: 'Mark your favorite bottles and rate your wines.',
-    ),
-    _OnboardingSlide(
-      icons: [Icons.cloud_upload, Icons.backup],
-      title: 'Backup & Sync',
-      description: 'Keep your wine list safe with backup and sync options.',
+      icons: [Icons.devices_other, Icons.backup],
+      title: 'Backup & Sync with Premium',
+      description: 'Keep your wine list safe with backup and sync across devices.',
     ),
   ];
 
