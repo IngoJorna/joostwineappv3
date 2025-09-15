@@ -1,0 +1,15 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+class OnboardingService {
+  static const String onboardingCompleteKey = 'onboarding_complete';
+
+  static Future<bool> isOnboardingComplete() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(onboardingCompleteKey) ?? false;
+  }
+
+  static Future<void> setOnboardingComplete() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(onboardingCompleteKey, true);
+  }
+}

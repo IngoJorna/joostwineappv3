@@ -1,8 +1,11 @@
 
 import 'package:flutter/material.dart';
+
 import 'pages/settings_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/wine_list_page.dart';
+import 'pages/onboarding_screen.dart';
+import 'db/onboarding_service.dart';
 import 'constants.dart';
 
 
@@ -10,6 +13,7 @@ import 'constants.dart';
 void main() {
   runApp(const MyApp());
 }
+
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -20,6 +24,22 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   ThemeMode _themeMode = ThemeMode.system;
+  bool _showOnboarding = false;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkOnboarding();
+  }
+
+  Future<void> _checkOnboarding() async {
+    final complete = await OnboardingService.isOnboardingComplete();
+    setState(() {
+      _showOnboarding = !complete;
+      _loading = false;
+    });
+  }
 
   void _setThemeMode(ThemeMode mode) {
     setState(() {
@@ -28,8 +48,22 @@ class _MyAppState extends State<MyApp> {
     // Optionally persist theme mode if desired
   }
 
+  void _onOnboardingComplete() async {
+    await OnboardingService.setOnboardingComplete();
+    setState(() {
+      _showOnboarding = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const MaterialApp(
+        home: Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
     return MaterialApp(
       title: 'Wine List',
       debugShowCheckedModeBanner: false,
@@ -50,7 +84,9 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       themeMode: _themeMode,
-      home: HomePage(themeMode: _themeMode, onThemeChanged: _setThemeMode),
+      home: _showOnboarding
+          ? OnboardingScreen(onComplete: _onOnboardingComplete)
+          : HomePage(themeMode: _themeMode, onThemeChanged: _setThemeMode),
     );
   }
 }
