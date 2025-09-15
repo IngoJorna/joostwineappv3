@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:io';
-import '../db/wine_database.dart';
+import '../data/db/wine_database.dart';
 
-import '../constants.dart';
+import '../core/constants/color_constants.dart';
 import 'add_wine_page.dart';
 import 'full_screen_image_page.dart';
 

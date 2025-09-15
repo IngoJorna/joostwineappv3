@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import '../db/wine_database.dart';
+import '../data/db/wine_database.dart';
 import 'wine_detail_page.dart';
 import 'add_wine_page.dart';
 import 'wine_card.dart';
 
-import '../constants.dart';
+import '../core/constants/color_constants.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
 
 class WineListPage extends StatefulWidget {

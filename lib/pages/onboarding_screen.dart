@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants.dart';
+import '../core/constants/color_constants.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 

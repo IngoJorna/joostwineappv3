@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../constants.dart';
+import '../core/constants/color_constants.dart';
 
 
 class ProfilePage extends StatelessWidget {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../db/wine_database.dart';
+import '../data/db/wine_database.dart';
 
-import '../constants.dart';
+import '../core/constants/color_constants.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 

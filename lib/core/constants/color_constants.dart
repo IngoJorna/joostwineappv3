@@ -23,7 +23,7 @@ const kWhiteLight = Colors.black;
 const kWhite54Light = Colors.black45;
 
 // Shared accent colors
-const kRedAccent = Colors.redAccent;
+const kRedAccent = Color(0xFFD32F2F); // Neutral red used for accents
 const kPinkAccent = Colors.pinkAccent;
 
 // Helper to get the right color depending on brightness

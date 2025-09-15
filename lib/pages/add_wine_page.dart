@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import '../constants.dart';
-import '../db/wine_database.dart';
+import '../core/constants/color_constants.dart';
+import '../data/db/wine_database.dart';
 
 class AddWinePage extends StatefulWidget {
   final Function() onWineAdded;

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:csv/csv.dart';
 import 'dart:io';
-import '../constants.dart';
-import '../db/wine_database.dart';
+import '../core/constants/color_constants.dart';
+import '../data/db/wine_database.dart';
 
 class SettingsPage extends StatefulWidget {
   final ThemeMode themeMode;
@@ -208,9 +208,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Icon(Icons.upload_file,
-                          color: Theme.of(context).colorScheme.primary,
-                          size: 48),
+            Icon(Icons.upload_file,
+              color: Color(0xFFD32F2F),
+              size: 48),
                       const SizedBox(height: 12),
                       Text(
                         'Import Wines from CSV',

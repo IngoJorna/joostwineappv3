@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants.dart';
+import '../core/constants/color_constants.dart';
 import 'dart:io';
 
 class FullScreenImagePage extends StatefulWidget {
