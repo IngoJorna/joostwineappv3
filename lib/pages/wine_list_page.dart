@@ -5,7 +5,7 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import '../data/db/wine_database.dart';
 import 'wine_detail_page.dart';
 import 'add_wine_page.dart';
-import 'wine_card.dart';
+import 'wine_list/wine_card.dart';
 
 import '../core/constants/color_constants.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';

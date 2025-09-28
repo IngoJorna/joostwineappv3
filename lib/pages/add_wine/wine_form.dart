@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../core/constants/color_constants.dart';
-import '../core/constants/wine_presets.dart';
+import '../../core/constants/color_constants.dart';
+import '../../core/constants/wine_presets.dart';
 import 'wine_image_picker.dart';
 
 class WineForm extends StatelessWidget {

@@ -5,8 +5,8 @@ import '../core/constants/color_constants.dart';
 import '../core/constants/wine_presets.dart';
 import '../core/services/wine_service.dart';
 import '../data/db/wine_database.dart';
-import 'wine_form.dart';
-import 'wine_form_model.dart';
+import 'add_wine/wine_form.dart';
+import 'add_wine/wine_form_model.dart';
 
 class AddWinePage extends StatefulWidget {
   final Function() onWineAdded;

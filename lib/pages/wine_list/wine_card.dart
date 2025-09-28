@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../data/db/wine_database.dart';
-import 'wine_detail_page.dart';
-import '../core/constants/color_constants.dart'; // <-- Add this import for color constants
+import '../../data/db/wine_database.dart';
+import '../wine_detail_page.dart';
+import '../../core/constants/color_constants.dart'; // <-- Add this import for color constants
 
 
 class WineCard extends StatelessWidget {

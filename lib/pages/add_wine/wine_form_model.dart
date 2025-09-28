@@ -1,4 +1,4 @@
-import '../data/db/wine_database.dart' show Wine;
+import '../../data/db/wine_database.dart' show Wine;
 
 class WineFormModel {
   String name;

@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../core/constants/color_constants.dart';
+import '../../core/constants/color_constants.dart';
 
 class WineImagePicker extends StatelessWidget {
   final String label;
