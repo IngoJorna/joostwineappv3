@@ -182,11 +182,42 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                       ),
                       const SizedBox(height: 16),
-                      _buildThemeRadio(context, 'System', ThemeMode.system),
-                      const SizedBox(height: 8),
-                      _buildThemeRadio(context, 'Light', ThemeMode.light),
-                      const SizedBox(height: 8),
-                      _buildThemeRadio(context, 'Dark', ThemeMode.dark),
+                        RadioListTile<ThemeMode>(
+                          value: ThemeMode.system,
+                          groupValue: _selectedMode,
+                          onChanged: (mode) {
+                            setState(() {
+                              _selectedMode = mode!;
+                            });
+                            widget.onThemeChanged(mode!);d
+                          },
+                          title: Text('System', style: TextStyle(color: AppColors.white(context))),
+                          activeColor: Color(0xFFD32F2F),
+                        ),
+                        RadioListTile<ThemeMode>(
+                          value: ThemeMode.light,
+                          groupValue: _selectedMode,
+                          onChanged: (mode) {
+                            setState(() {
+                              _selectedMode = mode!;
+                            });
+                            widget.onThemeChanged(mode!);
+                          },
+                          title: Text('Light', style: TextStyle(color: AppColors.white(context))),
+                          activeColor: Color(0xFFD32F2F),
+                        ),
+                        RadioListTile<ThemeMode>(
+                          value: ThemeMode.dark,
+                          groupValue: _selectedMode,
+                          onChanged: (mode) {
+                            setState(() {
+                              _selectedMode = mode!;
+                            });
+                            widget.onThemeChanged(mode!);
+                          },
+                          title: Text('Dark', style: TextStyle(color: AppColors.white(context))),
+                          activeColor: Color(0xFFD32F2F),
+                        ),
                     ],
                   ),
                 ),
@@ -312,79 +343,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   }
 
-  Widget _buildThemeRadio(BuildContext context, String label, ThemeMode mode) {
-    final bool selected = _selectedMode == mode;
-    IconData icon;
-    switch (mode) {
-      case ThemeMode.system:
-        icon = Icons.brightness_auto;
-        break;
-      case ThemeMode.light:
-        icon = Icons.light_mode;
-        break;
-      case ThemeMode.dark:
-        icon = Icons.dark_mode;
-        break;
-    }
-    const Color customRed = Color(0xFFD32F2F);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOut,
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      decoration: BoxDecoration(
-        color: selected ? customRed.withOpacity(0.07) : AppColors.inputFill(context),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: selected ? customRed.withOpacity(0.7) : Colors.transparent,
-          width: selected ? 1.5 : 1.0,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            setState(() {
-              _selectedMode = mode;
-            });
-            widget.onThemeChanged(mode);
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    color: selected ? customRed : Colors.transparent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    icon,
-                    color: selected ? Colors.white : AppColors.white(context).withOpacity(0.7),
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: AppColors.white(context),
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                      fontSize: 16,
-                      letterSpacing: 0.1,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  // ...existing code...
 
 }
 

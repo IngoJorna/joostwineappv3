@@ -11,16 +11,16 @@ const kWhite70Dark = Colors.white70;
 const kWhiteDark = Colors.white;
 const kWhite54Dark = Colors.white54;
 
-// Light mode constants
-const kBackgroundColorLight = Color(0xFFF5F5F5);
-const kCardColorLight = Color(0xFFFFFFFF);
-const kInputFillColorLight = Color(0xFFF0F0F0);
-const kDialogColorLight = Color(0xFFFFFFFF);
-const kBorderColorLight = Color(0xFFCCCCCC);
-const kFocusedBorderColorLight = Color(0xFF888888);
-const kWhite70Light = Colors.black54;
-const kWhiteLight = Colors.black;
-const kWhite54Light = Colors.black45;
+// Light mode constants (Material Design 3 inspired)
+const kBackgroundColorLight = Color(0xFFF0F1F3); // Slightly darker light gray
+const kCardColorLight = Color(0xFFFFFFFF); // Pure white
+const kInputFillColorLight = Color(0xFFF5F7FA); // Subtle blue-gray
+const kDialogColorLight = Color(0xFFFFFFFF); // Pure white
+const kBorderColorLight = Color(0xFFE0E0E0); // Soft gray
+const kFocusedBorderColorLight = Color(0xFF1976D2); // Material blue
+const kWhite70Light = Color(0xFF212121); // Dark gray for text
+const kWhiteLight = Color(0xFF1A1A1A); // Even darker gray for main text
+const kWhite54Light = Color(0xFF424242); // Medium gray for secondary text
 
 // Shared accent colors
 const kRedAccent = Color(0xFFD32F2F); // Neutral red used for accents

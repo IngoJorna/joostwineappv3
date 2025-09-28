@@ -24,7 +24,7 @@ class WineCard extends StatelessWidget {
     Color iconColor;
     switch (wine.kind.toLowerCase()) {
       case 'white':
-        iconColor = AppColors.white(context);
+        iconColor = AppColors.isDark(context) ? Colors.white : Color(0xFFE0E0E0); // light gray for white wine in light mode
         break;
       case 'rose':
         iconColor = kPinkAccent;
@@ -34,18 +34,19 @@ class WineCard extends StatelessWidget {
         iconColor = kRedAccent;
     }
     return Card(
-      elevation: 4,
+      elevation: AppColors.isDark(context) ? 2 : 1, // softer shadow
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
       ),
       color: AppColors.card(context),
+      shadowColor: AppColors.isDark(context) ? Colors.black26 : Colors.grey.withOpacity(0.08),
       child: SizedBox(
         height: 90,
         child: Row(
           children: [
             Expanded(
               child: InkWell(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(16),
                 onTap: onTap ?? () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -65,17 +66,24 @@ class WineCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(
-                          width: 160, // Adjust as needed for your layout
+                          width: 160,
                           child: Text(
                             wine.name,
-                            style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.bold, fontSize: 18),
+                            style: TextStyle(
+                              color: AppColors.isDark(context) ? Colors.white : Color(0xFF212121),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         Text(
                           '${wine.year}',
-                          style: TextStyle(color: AppColors.white70(context), fontSize: 15),
+                          style: TextStyle(
+                            color: AppColors.isDark(context) ? Colors.white70 : Color(0xFF424242),
+                            fontSize: 15,
+                          ),
                         ),
                       ],
                     ),
@@ -88,16 +96,20 @@ class WineCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  icon: Icon(Icons.remove, color: AppColors.white(context)),
+                  icon: Icon(Icons.remove, color: AppColors.isDark(context) ? Colors.white : Color(0xFF212121)),
                   tooltip: 'Decrease amount',
                   onPressed: wine.amount == 0 ? null : onDecrement,
                 ),
                 Text(
                   '${wine.amount}',
-                  style: TextStyle(color: AppColors.white(context), fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: AppColors.isDark(context) ? Colors.white : Color(0xFF212121),
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.add, color: AppColors.white(context)),
+                  icon: Icon(Icons.add, color: AppColors.isDark(context) ? Colors.white : Color(0xFF212121)),
                   tooltip: 'Increase amount',
                   onPressed: onIncrement,
                 ),
