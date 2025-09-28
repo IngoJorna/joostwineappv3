@@ -132,27 +132,21 @@ class _WineDetailPageState extends State<WineDetailPage> {
                       ),
                 ),
                 const SizedBox(height: 32),
+                WineDetailTile(label: 'Winery', value: wine.winery, large: true),
+                const SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(child: WineDetailTile(label: 'Type', value: wine.type, large: true)),
                     const SizedBox(width: 16),
-                    Expanded(child: WineDetailTile(label: 'Winery', value: wine.winery, large: true)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
                     Expanded(child: WineDetailTile(label: 'Grape', value: wine.grape, large: true)),
-                    const SizedBox(width: 16),
-                    Expanded(child: WineDetailTile(label: 'Region', value: wine.region, large: true)),
                   ],
                 ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(child: WineDetailTile(label: 'Country', value: wine.country, large: true)),
+                    Expanded(child: WineDetailTile(label: 'Region', value: wine.region, large: true)),
                     const SizedBox(width: 16),
-                    Expanded(child: WineDetailTile(label: 'Storage', value: wine.storage, large: true)),
+                    Expanded(child: WineDetailTile(label: 'Country', value: wine.country, large: true)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -160,7 +154,31 @@ class _WineDetailPageState extends State<WineDetailPage> {
                   children: [
                     Expanded(child: WineDetailTile(label: 'Amount', value: wine.amount.toString(), large: true)),
                     const SizedBox(width: 16),
+                    Expanded(child: WineDetailTile(label: 'Storage', value: wine.storage, large: true)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
                     Expanded(child: WineDetailTile(label: 'Price', value: '€${wine.price.toStringAsFixed(2)}', large: true)),
+                    const SizedBox(width: 16),
+                    Expanded(child: WineDetailTile(label: 'Size (L)', value: wine.size != null ? wine.size!.toStringAsFixed(2) : '-', large: true)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: WineDetailTile(label: 'Shop', value: wine.shop ?? '-', large: true)),
+                    const SizedBox(width: 16),
+                    Expanded(child: WineDetailTile(label: 'Qualification', value: wine.qualification ?? '-', large: true)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: WineDetailTile(label: 'Shelf Life Start', value: wine.shelfLifeStart != null ? wine.shelfLifeStart!.split('T').first : '-', large: true)),
+                    const SizedBox(width: 16),
+                    Expanded(child: WineDetailTile(label: 'Shelf Life End', value: wine.shelfLifeEnd != null ? wine.shelfLifeEnd!.split('T').first : '-', large: true)),
                   ],
                 ),
                 const SizedBox(height: 16),

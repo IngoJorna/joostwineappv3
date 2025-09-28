@@ -15,6 +15,11 @@ class WineFormModel {
   String comment;
   String? imageFrontPath;
   String? imageBackPath;
+  String? shop;
+  String? qualification;
+  double? size;
+  String? shelfLifeStart;
+  String? shelfLifeEnd;
 
   WineFormModel({
     this.name = '',
@@ -31,6 +36,11 @@ class WineFormModel {
     this.comment = '',
     this.imageFrontPath,
     this.imageBackPath,
+    this.shop,
+    this.qualification,
+    this.size,
+    this.shelfLifeStart,
+    this.shelfLifeEnd,
   });
 
   factory WineFormModel.fromWine(Wine wine) {
@@ -49,6 +59,11 @@ class WineFormModel {
       comment: wine.comment,
       imageFrontPath: wine.imageFront,
       imageBackPath: wine.imageBack,
+      shop: wine.shop,
+      qualification: wine.qualification,
+      size: wine.size,
+      shelfLifeStart: wine.shelfLifeStart,
+      shelfLifeEnd: wine.shelfLifeEnd,
     );
   }
 }

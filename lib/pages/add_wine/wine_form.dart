@@ -20,6 +20,11 @@ class WineForm extends StatelessWidget {
   final String comment;
   final File? imageFrontFile;
   final File? imageBackFile;
+  final String? shop;
+  final String? qualification;
+  final double? size;
+  final String? shelfLifeStart;
+  final String? shelfLifeEnd;
   final void Function(String) onNameChanged;
   final void Function(int) onYearChanged;
   final void Function(double) onPriceChanged;
@@ -34,6 +39,11 @@ class WineForm extends StatelessWidget {
   final void Function(String) onCommentChanged;
   final void Function(File?) onImageFrontPicked;
   final void Function(File?) onImageBackPicked;
+  final void Function(String)? onShopChanged;
+  final void Function(String)? onQualificationChanged;
+  final void Function(double)? onSizeChanged;
+  final void Function(String)? onShelfLifeStartChanged;
+  final void Function(String)? onShelfLifeEndChanged;
 
   const WineForm({
     super.key,
@@ -52,6 +62,11 @@ class WineForm extends StatelessWidget {
     required this.comment,
     required this.imageFrontFile,
     required this.imageBackFile,
+    this.shop,
+    this.qualification,
+    this.size,
+    this.shelfLifeStart,
+    this.shelfLifeEnd,
     required this.onNameChanged,
     required this.onYearChanged,
     required this.onPriceChanged,
@@ -66,6 +81,11 @@ class WineForm extends StatelessWidget {
     required this.onCommentChanged,
     required this.onImageFrontPicked,
     required this.onImageBackPicked,
+    this.onShopChanged,
+    this.onQualificationChanged,
+    this.onSizeChanged,
+    this.onShelfLifeStartChanged,
+    this.onShelfLifeEndChanged,
   });
 
   @override
@@ -235,6 +255,95 @@ class WineForm extends StatelessWidget {
                     return null;
                   },
                 ),
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Shop', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                  const SizedBox(height: 4),
+                  _buildTextField(context, 'Shop', initialValue: shop ?? '', onChanged: onShopChanged),
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Qualification', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                  const SizedBox(height: 4),
+                  _buildTextField(context, 'Qualification', initialValue: qualification ?? '', onChanged: onQualificationChanged),
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Size (L)', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                  const SizedBox(height: 4),
+                  _buildTextField(
+                    context,
+                    'Size (L)',
+                    initialValue: size != null ? size!.toStringAsFixed(2) : '',
+                    keyboardType: TextInputType.number,
+                    onChanged: (v) => onSizeChanged?.call(double.tryParse(v) ?? 0.0),
+                    validator: (v) {
+                      if (v == null || v.isEmpty) return null;
+                      final val = double.tryParse(v);
+                      if (val == null || val < 0) return 'Size must be non-negative';
+                      final regex = RegExp(r'^\d+(\.\d{1,2})?$');
+                      if (!regex.hasMatch(v)) return 'Max 2 decimals';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Shelf Life Start', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                  const SizedBox(height: 4),
+                  GestureDetector(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: shelfLifeStart != null ? DateTime.tryParse(shelfLifeStart!) ?? DateTime.now() : DateTime.now(),
+                        firstDate: DateTime(1900),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        onShelfLifeStartChanged?.call(picked.toIso8601String());
+                      }
+                    },
+                    child: AbsorbPointer(
+                      child: _buildTextField(
+                        context,
+                        'Shelf Life Start',
+                        initialValue: shelfLifeStart != null ? shelfLifeStart!.split('T').first : '',
+                        onChanged: (_) {},
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Shelf Life End', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                  const SizedBox(height: 4),
+                  GestureDetector(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: shelfLifeEnd != null ? DateTime.tryParse(shelfLifeEnd!) ?? DateTime.now() : DateTime.now(),
+                        firstDate: DateTime(1900),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        onShelfLifeEndChanged?.call(picked.toIso8601String());
+                      }
+                    },
+                    child: AbsorbPointer(
+                      child: _buildTextField(
+                        context,
+                        'Shelf Life End',
+                        initialValue: shelfLifeEnd != null ? shelfLifeEnd!.split('T').first : '',
+                        onChanged: (_) {},
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 24),
                 Divider(thickness: 1, height: 1, color: AppColors.white54(context)),
                 const SizedBox(height: 24),

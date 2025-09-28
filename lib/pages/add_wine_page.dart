@@ -26,6 +26,11 @@ class _AddWinePageState extends State<AddWinePage> {
     type: WinePresets.defaultType,
     storage: WinePresets.defaultStorage,
     amount: WinePresets.defaultAmount,
+    shop: '',
+    qualification: '',
+    size: null,
+    shelfLifeStart: null,
+    shelfLifeEnd: null,
   );
   File? _imageFrontFile;
   File? _imageBackFile;
@@ -121,6 +126,11 @@ class _AddWinePageState extends State<AddWinePage> {
                           comment: _formModel.comment,
                           imageFrontFile: _imageFrontFile,
                           imageBackFile: _imageBackFile,
+                          shop: _formModel.shop,
+                          qualification: _formModel.qualification,
+                          size: _formModel.size,
+                          shelfLifeStart: _formModel.shelfLifeStart,
+                          shelfLifeEnd: _formModel.shelfLifeEnd,
                           onNameChanged: (v) => setState(() => _formModel.name = v),
                           onYearChanged: (v) => setState(() => _formModel.year = v),
                           onPriceChanged: (v) => setState(() => _formModel.price = v),
@@ -135,6 +145,11 @@ class _AddWinePageState extends State<AddWinePage> {
                           onCommentChanged: (v) => setState(() => _formModel.comment = v),
                           onImageFrontPicked: (file) => setState(() => _imageFrontFile = file),
                           onImageBackPicked: (file) => setState(() => _imageBackFile = file),
+                          onShopChanged: (v) => setState(() => _formModel.shop = v),
+                          onQualificationChanged: (v) => setState(() => _formModel.qualification = v),
+                          onSizeChanged: (v) => setState(() => _formModel.size = v),
+                          onShelfLifeStartChanged: (v) => setState(() => _formModel.shelfLifeStart = v),
+                          onShelfLifeEndChanged: (v) => setState(() => _formModel.shelfLifeEnd = v),
                         ),
                         SizedBox(height: isTablet ? 120 : 80), // Space for sticky button
                       ],
@@ -183,6 +198,11 @@ class _AddWinePageState extends State<AddWinePage> {
                                 comment: _formModel.comment,
                                 imageFront: _imageFrontFile?.path,
                                 imageBack: _imageBackFile?.path,
+                                shop: _formModel.shop,
+                                qualification: _formModel.qualification,
+                                size: _formModel.size,
+                                shelfLifeStart: _formModel.shelfLifeStart,
+                                shelfLifeEnd: _formModel.shelfLifeEnd,
                               );
                               if (widget.wineToEdit != null) {
                                 await _wineService.updateWine(wine);

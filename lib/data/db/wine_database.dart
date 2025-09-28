@@ -20,6 +20,11 @@ class Wine {
   final String comment;
   final String? imageFront;
   final String? imageBack;
+  final String? shop;
+  final String? qualification;
+  final double? size;
+  final String? shelfLifeStart; // ISO date string
+  final String? shelfLifeEnd;   // ISO date string
 
   Wine({
     this.id,
@@ -37,6 +42,11 @@ class Wine {
     required this.comment,
     this.imageFront,
     this.imageBack,
+    this.shop,
+    this.qualification,
+    this.size,
+    this.shelfLifeStart,
+    this.shelfLifeEnd,
   });
 
   Map<String, dynamic> toMap() {
@@ -56,6 +66,11 @@ class Wine {
       'comment': comment,
       'imageFront': imageFront,
       'imageBack': imageBack,
+      'shop': shop,
+      'qualification': qualification,
+      'size': size,
+      'shelfLifeStart': shelfLifeStart,
+      'shelfLifeEnd': shelfLifeEnd,
     };
   }
 
@@ -76,6 +91,11 @@ class Wine {
       comment: map['comment'] ?? '',
       imageFront: map['imageFront'],
       imageBack: map['imageBack'],
+      shop: map['shop'],
+      qualification: map['qualification'],
+      size: map['size'] != null ? (map['size'] is double ? map['size'] : double.tryParse(map['size'].toString())) : null,
+      shelfLifeStart: map['shelfLifeStart'],
+      shelfLifeEnd: map['shelfLifeEnd'],
     );
   }
 }
@@ -158,7 +178,7 @@ class WineDatabase {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE wines(
@@ -176,9 +196,23 @@ class WineDatabase {
             amount INTEGER DEFAULT 1,
             comment TEXT,
             imageFront TEXT,
-            imageBack TEXT
+            imageBack TEXT,
+            shop TEXT,
+            qualification TEXT,
+            size REAL,
+            shelfLifeStart TEXT,
+            shelfLifeEnd TEXT
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 3) {
+          await db.execute('ALTER TABLE wines ADD COLUMN shop TEXT;');
+          await db.execute('ALTER TABLE wines ADD COLUMN qualification TEXT;');
+          await db.execute('ALTER TABLE wines ADD COLUMN size REAL;');
+          await db.execute('ALTER TABLE wines ADD COLUMN shelfLifeStart TEXT;');
+          await db.execute('ALTER TABLE wines ADD COLUMN shelfLifeEnd TEXT;');
+        }
       },
     );
   }

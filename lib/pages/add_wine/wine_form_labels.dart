@@ -11,4 +11,9 @@ class WineFormLabels {
   static const amount = 'Amount';
   static const price = 'Price (€)';
   static const comment = 'Comment';
+  static const shop = 'Shop';
+  static const qualification = 'Qualification';
+  static const size = 'Size (L)';
+  static const shelfLifeStart = 'Shelf Life Start';
+  static const shelfLifeEnd = 'Shelf Life End';
 }
