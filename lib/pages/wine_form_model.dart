@@ -1,0 +1,54 @@
+import '../data/db/wine_database.dart' show Wine;
+
+class WineFormModel {
+  String name;
+  int year;
+  double price;
+  String kind;
+  String type;
+  String winery;
+  String grape;
+  String region;
+  String country;
+  String storage;
+  int amount;
+  String comment;
+  String? imageFrontPath;
+  String? imageBackPath;
+
+  WineFormModel({
+    this.name = '',
+    this.year = 2000,
+    this.price = 0.0,
+    this.kind = '',
+    this.type = '',
+    this.winery = '',
+    this.grape = '',
+    this.region = '',
+    this.country = '',
+    this.storage = '',
+    this.amount = 1,
+    this.comment = '',
+    this.imageFrontPath,
+    this.imageBackPath,
+  });
+
+  factory WineFormModel.fromWine(Wine wine) {
+    return WineFormModel(
+      name: wine.name,
+      year: wine.year,
+      price: wine.price,
+      kind: wine.kind,
+      type: wine.type,
+      winery: wine.winery,
+      grape: wine.grape,
+      region: wine.region,
+      country: wine.country,
+      storage: wine.storage,
+      amount: wine.amount,
+      comment: wine.comment,
+      imageFrontPath: wine.imageFront,
+      imageBackPath: wine.imageBack,
+    );
+  }
+}

@@ -5,7 +5,7 @@ import 'pages/settings_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/wine_list_page.dart';
 import 'pages/onboarding_screen.dart';
-import 'data/db/onboarding_service.dart';
+import 'data/onboarding_service.dart';
 import 'core/constants/color_constants.dart';
 
 

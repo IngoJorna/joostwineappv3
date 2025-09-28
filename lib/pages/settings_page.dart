@@ -189,7 +189,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             setState(() {
                               _selectedMode = mode!;
                             });
-                            widget.onThemeChanged(mode!);d
+                            widget.onThemeChanged(mode!);
                           },
                           title: Text('System', style: TextStyle(color: AppColors.white(context))),
                           activeColor: Color(0xFFD32F2F),
