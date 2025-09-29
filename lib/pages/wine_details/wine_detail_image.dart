@@ -17,30 +17,37 @@ class WineDetailImage extends StatelessWidget {
     final double height = fullScreen
         ? size.height * 0.7
         : (large ? 240 : 160);
+    final borderRadius = BorderRadius.circular(18);
     if (path.startsWith('http')) {
-      return Image.network(
-        path,
-        width: width,
-        height: height,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Container(
+      return ClipRRect(
+        borderRadius: borderRadius,
+        child: Image.network(
+          path,
           width: width,
           height: height,
-          color: AppColors.card(context),
-          child: Icon(Icons.broken_image, color: AppColors.white(context), size: 40),
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => Container(
+            width: width,
+            height: height,
+            color: AppColors.card(context),
+            child: Icon(Icons.broken_image, color: AppColors.white(context), size: 40),
+          ),
         ),
       );
     } else {
-      return Image.file(
-        File(path),
-        width: width,
-        height: height,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Container(
+      return ClipRRect(
+        borderRadius: borderRadius,
+        child: Image.file(
+          File(path),
           width: width,
           height: height,
-          color: AppColors.card(context),
-          child: Icon(Icons.broken_image, color: AppColors.white(context), size: 40),
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => Container(
+            width: width,
+            height: height,
+            color: AppColors.card(context),
+            child: Icon(Icons.broken_image, color: AppColors.white(context), size: 40),
+          ),
         ),
       );
     }
