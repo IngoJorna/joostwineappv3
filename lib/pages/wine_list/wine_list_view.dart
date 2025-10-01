@@ -37,6 +37,12 @@ class WineListView extends StatelessWidget {
               );
               await loadWines();
             },
+            onDelete: () async {
+              if (wine.id != null) {
+                await WineDatabase.deleteWine(wine.id!);
+                await loadWines();
+              }
+            },
           ),
         );
       },
