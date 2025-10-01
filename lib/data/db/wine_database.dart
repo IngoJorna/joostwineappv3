@@ -103,6 +103,16 @@ class Wine {
 }
 
 class WineDatabase {
+  /// Clears all wines from the database
+  static Future<void> clearAllWines() async {
+    try {
+      final db = await database;
+      await db.delete('wines');
+    } catch (e) {
+      print('Error clearing wines: $e');
+      rethrow;
+    }
+  }
     /// Checks if the CSV header is compatible with the Wine fields
     static bool isCsvHeaderCompatible(List<dynamic> header) {
       const requiredFields = [

@@ -122,17 +122,41 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _importCsv() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF232323),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Import Wines', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        content: const Text(
+          'Importing will delete your current wine list and replace it with the imported wines. This cannot be undone. Continue?',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Import', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
     setState(() {
       _isImporting = true;
       _csvImportStatus = null;
     });
     try {
+      // Clear all wines before importing
+      await WineDatabase.clearAllWines();
       FilePickerResult? result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['csv']);
       if (result != null && result.files.single.path != null) {
         final file = File(result.files.single.path!);
         final csvString = await file.readAsString();
         final csvRows = const CsvToListConverter().convert(csvString, eol: '\n');
-        // TODO: Validate and insert into SQLite
         bool valid = await _validateAndInsertCsv(csvRows);
         setState(() {
           _csvImportStatus = valid ? 'Success: CSV imported!' : 'Error: CSV not compatible with database.';
@@ -144,7 +168,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
     } catch (e) {
       setState(() {
-        _csvImportStatus = 'Error: [31m${e.toString()}[0m';
+        _csvImportStatus = 'Error: ${e.toString()}';
       });
     } finally {
       setState(() {
