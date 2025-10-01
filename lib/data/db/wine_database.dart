@@ -1,7 +1,9 @@
 
 
+
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import '../../core/services/search_query_parser.dart';
 
 
 class Wine {
@@ -240,4 +242,48 @@ class WineDatabase {
       return [];
     }
   }
+
+  static Future<List<Wine>> searchWines(String query) async {
+    final parsed = SearchQueryParser.parse(query);
+    final db = await database;
+    final maps = await db.query('wines');
+    List<Wine> wines = maps.map((map) => Wine.fromMap(map)).toList();
+
+    bool wineContains(Wine wine, String term) {
+      return [
+        wine.name,
+        wine.year.toString(),
+        wine.kind,
+        wine.type,
+        wine.winery,
+        wine.grape,
+        wine.region,
+        wine.country,
+        wine.storage,
+        wine.comment,
+        wine.shop ?? '',
+        wine.qualification ?? '',
+      ].any((field) => field.toLowerCase().contains(term));
+    }
+
+    bool matches(Wine wine) {
+      // All include terms must match at least one field
+      for (final inc in parsed.include) {
+        if (!wineContains(wine, inc)) {
+          return false;
+        }
+      }
+      // No exclude term may match any field
+      for (final exc in parsed.exclude) {
+        if (wineContains(wine, exc)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    return wines.where(matches).toList();
+  }
+
+
 }

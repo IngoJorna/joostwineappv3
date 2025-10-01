@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/db/wine_database.dart';
+import '../core/services/wine_service.dart';
 import 'add_wine_page.dart';
 import 'wine_list/wine_list_filter_dialog.dart';
 import 'wine_list/wine_list_search_bar.dart';
@@ -71,7 +72,11 @@ class WineListPageState extends State<WineListPage> {
 
   Future<void> loadWines() async {
     try {
-  final wines = await WineDatabase.getWines();
+      // Use advanced search if search query is not empty
+    final wineService = WineService();
+    final wines = _searchQuery.isNotEmpty
+      ? await wineService.searchWines(_searchQuery)
+      : await WineDatabase.getWines();
       setState(() {
         _wines = wines;
       });
@@ -109,17 +114,8 @@ class WineListPageState extends State<WineListPage> {
 
   @override
   Widget build(BuildContext context) {
-  List<Wine> filteredWines = _wines;
-    if (_searchQuery.isNotEmpty) {
-      final query = _searchQuery.toLowerCase();
-      filteredWines = filteredWines.where((wine) =>
-        wine.name.toLowerCase().contains(query) ||
-        wine.winery.toLowerCase().contains(query) ||
-        wine.grape.toLowerCase().contains(query) ||
-        wine.region.toLowerCase().contains(query) ||
-        wine.country.toLowerCase().contains(query)
-      ).toList();
-    }
+    List<Wine> filteredWines = _wines;
+    // Remove manual search filtering, now handled by loadWines
     if (_selectedKind.isNotEmpty) {
       String normalizeKind(String kind) {
         return kind
@@ -203,7 +199,10 @@ class WineListPageState extends State<WineListPage> {
             ),
             child: WineListSearchBar(
               searchQuery: _searchQuery,
-              onSearchChanged: (value) => setState(() => _searchQuery = value),
+              onSearchChanged: (value) async {
+                setState(() => _searchQuery = value);
+                await loadWines();
+              },
               onFilterPressed: () => _showFilterDialog(context),
               isFilterActive: _isFilterActive,
             ),

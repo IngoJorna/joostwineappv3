@@ -9,4 +9,8 @@ class WineService {
   Future<void> updateWine(Wine wine) async {
     await WineDatabase.updateWine(wine);
   }
+
+  Future<List<Wine>> searchWines(String query) async {
+    return await WineDatabase.searchWines(query);
+  }
 }
