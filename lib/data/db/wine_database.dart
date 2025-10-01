@@ -109,8 +109,9 @@ class WineDatabase {
         'name', 'year', 'price', 'kind', 'type', 'winery', 'grape',
         'region', 'country', 'storage', 'amount', 'comment', 'imageFront', 'imageBack'
       ];
-      // All required fields must be present in the header
-      return requiredFields.every((field) => header.contains(field));
+      // Allow any order and extra columns, just require all needed fields
+      final headerSet = header.map((e) => e.toString().trim().toLowerCase()).toSet();
+      return requiredFields.every((field) => headerSet.contains(field.toLowerCase()));
     }
 
     /// Bulk insert wines, returns the number of successfully inserted rows
