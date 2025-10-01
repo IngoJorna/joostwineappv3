@@ -6,7 +6,6 @@ import 'add_wine_page.dart';
 import 'wine_list/wine_list_filter_dialog.dart';
 import 'wine_list/wine_list_search_bar.dart';
 import 'wine_list/wine_list_empty_state.dart';
-import 'wine_list/wine_list_bottom_space.dart';
 import 'wine_list/wine_list_view.dart';
 
 import '../core/constants/color_constants.dart';
@@ -191,20 +190,37 @@ class WineListPageState extends State<WineListPage> {
       backgroundColor: AppColors.background(context),
       body: Column(
         children: [
-          Padding(
-            padding: EdgeInsets.only(
-              left: 0,
-              top: MediaQuery.of(context).padding.top + 20,
-              right: 16,
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.background(context),
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(24),
+                bottomRight: Radius.circular(24),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            child: WineListSearchBar(
-              searchQuery: _searchQuery,
-              onSearchChanged: (value) async {
-                setState(() => _searchQuery = value);
-                await loadWines();
-              },
-              onFilterPressed: () => _showFilterDialog(context),
-              isFilterActive: _isFilterActive,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 0,
+                top: MediaQuery.of(context).padding.top + 20,
+                right: 16,
+                bottom: 12,
+              ),
+              child: WineListSearchBar(
+                searchQuery: _searchQuery,
+                onSearchChanged: (value) async {
+                  setState(() => _searchQuery = value);
+                  await loadWines();
+                },
+                onFilterPressed: () => _showFilterDialog(context),
+                isFilterActive: _isFilterActive,
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -217,7 +233,6 @@ class WineListPageState extends State<WineListPage> {
                   loadWines: loadWines,
                 ),
           ),
-          const WineListBottomSpace(),
         ],
       ),
       floatingActionButton: FloatingActionButton(
