@@ -324,10 +324,10 @@ class _WineListFilterDialogState extends State<WineListFilterDialog> {
               child: TextButton(
                 style: TextButton.styleFrom(
                   backgroundColor: kRedAccent,
-                  foregroundColor: AppColors.white(context),
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
                 ),
                 onPressed: widget.onClearAll,
                 child: const Text('Clear All'),

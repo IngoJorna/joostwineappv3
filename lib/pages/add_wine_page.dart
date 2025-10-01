@@ -166,14 +166,14 @@ class _AddWinePageState extends State<AddWinePage> {
                     child: SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        icon: Icon(Icons.save, color: AppColors.white(context)),
+                        icon: Icon(Icons.save, color: Colors.white),
                         label: Text(
                           widget.wineToEdit != null ? 'Update' : 'Save',
-                          style: TextStyle(color: AppColors.white(context), fontSize: isTablet ? 22 : 18),
+                          style: TextStyle(color: Colors.white, fontSize: isTablet ? 22 : 18),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: kRedAccent,
-                          foregroundColor: AppColors.white(context),
+                          foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(vertical: isTablet ? 24 : 18),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           elevation: 8,

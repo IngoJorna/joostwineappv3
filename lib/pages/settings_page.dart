@@ -218,9 +218,20 @@ class _SettingsPageState extends State<SettingsPage> {
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.card(context),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                    border: Border.all(
+                      color: AppColors.white(context).withOpacity(0.08),
+                      width: 1.2,
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -229,184 +240,235 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: AppColors.white(context),
                               fontWeight: FontWeight.bold,
+                              letterSpacing: 0.2,
                             ),
                       ),
-                      const SizedBox(height: 16),
-                        RadioListTile<ThemeMode>(
-                          value: ThemeMode.system,
-                          groupValue: _selectedMode,
-                          onChanged: (mode) {
-                            setState(() {
-                              _selectedMode = mode!;
-                            });
-                            widget.onThemeChanged(mode!);
-                          },
-                          title: Text('System', style: TextStyle(color: AppColors.white(context))),
-                          activeColor: Color(0xFFD32F2F),
-                        ),
-                        RadioListTile<ThemeMode>(
-                          value: ThemeMode.light,
-                          groupValue: _selectedMode,
-                          onChanged: (mode) {
-                            setState(() {
-                              _selectedMode = mode!;
-                            });
-                            widget.onThemeChanged(mode!);
-                          },
-                          title: Text('Light', style: TextStyle(color: AppColors.white(context))),
-                          activeColor: Color(0xFFD32F2F),
-                        ),
-                        RadioListTile<ThemeMode>(
-                          value: ThemeMode.dark,
-                          groupValue: _selectedMode,
-                          onChanged: (mode) {
-                            setState(() {
-                              _selectedMode = mode!;
-                            });
-                            widget.onThemeChanged(mode!);
-                          },
-                          title: Text('Dark', style: TextStyle(color: AppColors.white(context))),
-                          activeColor: Color(0xFFD32F2F),
-                        ),
+                      const SizedBox(height: 18),
+                      ...ThemeMode.values.map((mode) {
+                        final isSelected = _selectedMode == mode;
+                        String label;
+                        switch (mode) {
+                          case ThemeMode.system:
+                            label = 'System';
+                            break;
+                          case ThemeMode.light:
+                            label = 'Light';
+                            break;
+                          case ThemeMode.dark:
+                            label = 'Dark';
+                            break;
+                        }
+                        return Container(
+                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? Color(0xFFD32F2F).withOpacity(0.13)
+                                : AppColors.card(context),
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: Color(0xFFD32F2F).withOpacity(0.18),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ]
+                                : [],
+                            border: Border.all(
+                              color: isSelected
+                                  ? Color(0xFFD32F2F)
+                                  : Colors.transparent,
+                              width: isSelected ? 1.5 : 1.0,
+                            ),
+                          ),
+                          child: RadioListTile<ThemeMode>(
+                            value: mode,
+                            groupValue: _selectedMode,
+                            onChanged: (newMode) {
+                              setState(() {
+                                _selectedMode = newMode!;
+                              });
+                              widget.onThemeChanged(newMode!);
+                            },
+                            title: Text(label,
+                                style: TextStyle(
+                                  color: AppColors.white(context),
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                  fontSize: 17,
+                                )),
+                            activeColor: Color(0xFFD32F2F),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ],
                   ),
                 ),
                 const SizedBox(height: 32),
                 // CSV Import/Export block (modernized UI)
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.card(context),
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-            Icon(Icons.upload_file,
-              color: Color(0xFFD32F2F),
-              size: 48),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Import Wines from CSV',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: AppColors.white(context),
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.2,
-                            ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Select a CSV file to quickly add multiple wines to your collection.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.white(context).withOpacity(0.7),
-                              fontSize: 15,
-                            ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 22),
-                      SizedBox(
-                        width: 200,
-                        height: 46,
-                        child: ElevatedButton.icon(
-                          onPressed: _isImporting ? null : _importCsv,
-                          icon: Icon(Icons.folder_open,
-                              color: _isImporting
-                                  ? AppColors.white(context).withOpacity(0.7)
-                                  : Colors.white,
-                              size: 22),
-                          label: Text(
-                            _isImporting ? 'Importing...' : 'Choose CSV File',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFD32F2F), // red 700
-                            disabledBackgroundColor: AppColors.inputFill(context),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
+                  // Import Wines block
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.card(context),
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: 200,
-                        height: 46,
-                        child: ElevatedButton.icon(
-                          onPressed: () => _exportWineListAsCsv(context),
-                          icon: Icon(Icons.share, color: Colors.white, size: 22),
-                          label: Text(
-                            'Export Wine List as CSV',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFD32F2F),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (_csvImportStatus != null) ...[
-                        const SizedBox(height: 18),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: _csvImportStatus!.contains('Success')
-                                ? Colors.green.withOpacity(0.13)
-                                : Colors.red.withOpacity(0.13),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _csvImportStatus!.contains('Success')
-                                    ? Icons.check_circle_outline
-                                    : Icons.error_outline,
-                                color: _csvImportStatus!.contains('Success')
-                                    ? Colors.green
-                                    : Colors.red,
-                                size: 20,
+                      ],
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(Icons.upload_file,
+                          color: Color(0xFFD32F2F),
+                          size: 48),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Import Wines from CSV',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                color: AppColors.white(context),
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.2,
                               ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  _csvImportStatus!,
-                                  style: TextStyle(
-                                    color: _csvImportStatus!.contains('Success')
-                                        ? Colors.green
-                                        : Colors.red,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 15,
-                                  ),
-                                  textAlign: TextAlign.center,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 22),
+                        SizedBox(
+                          width: 200,
+                          height: 46,
+                          child: ElevatedButton.icon(
+                            onPressed: _isImporting ? null : _importCsv,
+                            icon: Icon(Icons.folder_open,
+                                color: _isImporting
+                                    ? AppColors.white(context).withOpacity(0.7)
+                                    : Colors.white,
+                                size: 22),
+                            label: Text(
+                              _isImporting ? 'Importing...' : 'Choose CSV File',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFD32F2F), // red 700
+                              disabledBackgroundColor: AppColors.inputFill(context),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (_csvImportStatus != null) ...[
+                          const SizedBox(height: 18),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _csvImportStatus!.contains('Success')
+                                  ? Colors.green.withOpacity(0.13)
+                                  : Colors.red.withOpacity(0.13),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _csvImportStatus!.contains('Success')
+                                      ? Icons.check_circle_outline
+                                      : Icons.error_outline,
+                                  color: _csvImportStatus!.contains('Success')
+                                      ? Colors.green
+                                      : Colors.red,
+                                  size: 20,
                                 ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    _csvImportStatus!,
+                                    style: TextStyle(
+                                      color: _csvImportStatus!.contains('Success')
+                                          ? Colors.green
+                                          : Colors.red,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  // Export Wines block
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.card(context),
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(Icons.download,
+                          color: Color(0xFFD32F2F),
+                          size: 48),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Export Wine List as CSV',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                color: AppColors.white(context),
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.2,
                               ),
-                            ],
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 22),
+                        SizedBox(
+                          width: 200,
+                          height: 46,
+                          child: ElevatedButton.icon(
+                            onPressed: () => _exportWineListAsCsv(context),
+                            icon: Icon(Icons.share, color: Colors.white, size: 22),
+                            label: Text(
+                              'Export CSV',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFD32F2F),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
                 // ...existing code...
               ],
             ),
