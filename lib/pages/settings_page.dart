@@ -1,9 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:csv/csv.dart';
 import 'dart:io';
 import '../core/constants/color_constants.dart';
 import '../data/db/wine_database.dart';
+
+  Future<void> _exportWineListAsCsv(BuildContext context) async {
+    try {
+      // Fetch all wines
+      final wines = await WineDatabase.getWines();
+      if (wines.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No wines to export.')),
+        );
+        return;
+      }
+      // Prepare CSV header
+      final header = [
+        'name', 'year', 'price', 'kind', 'type', 'winery', 'grape',
+        'region', 'country', 'storage', 'amount', 'comment', 'imageFront', 'imageBack'
+      ];
+      // Prepare CSV rows
+      final rows = [
+        header,
+        ...wines.map((wine) => [
+          wine.name,
+          wine.year,
+          wine.price,
+          wine.kind,
+          wine.type,
+          wine.winery,
+          wine.grape,
+          wine.region,
+          wine.country,
+          wine.storage,
+          wine.amount,
+          wine.comment,
+          wine.imageFront ?? '',
+          wine.imageBack ?? '',
+        ])
+      ];
+      final csvString = const ListToCsvConverter().convert(rows);
+      // Save CSV to temp file
+      final tempDir = Directory.systemTemp;
+      final file = await File('${tempDir.path}/wine_list.csv').writeAsString(csvString);
+      // Share CSV file
+      // ignore: use_build_context_synchronously
+      await Share.shareXFiles([XFile(file.path)], text: 'Wine list export');
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error exporting CSV: ${e.toString()}')),
+      );
+    }
+  }
 
 class SettingsPage extends StatefulWidget {
   final ThemeMode themeMode;
@@ -222,7 +272,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                // CSV Import block (modernized UI)
+                // CSV Import/Export block (modernized UI)
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.card(context),
@@ -283,6 +333,30 @@ class _SettingsPageState extends State<SettingsPage> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFD32F2F), // red 700
                             disabledBackgroundColor: AppColors.inputFill(context),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: 200,
+                        height: 46,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _exportWineListAsCsv(context),
+                          icon: Icon(Icons.share, color: Colors.white, size: 22),
+                          label: Text(
+                            'Export Wine List as CSV',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFD32F2F),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),

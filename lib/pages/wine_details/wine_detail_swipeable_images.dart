@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/color_constants.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class WineDetailSwipeableImages extends StatelessWidget {
   final List<String> imagePaths;
@@ -32,18 +33,16 @@ class WineDetailSwipeableImages extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(imagePaths.length, (i) => Container(
-              width: 10,
-              height: 10,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i == currentPage ? AppColors.white(context) : AppColors.white(context).withOpacity(0.4),
-                border: Border.all(color: AppColors.white54(context), width: 1),
-              ),
-            )),
+          SmoothPageIndicator(
+            controller: pageController,
+            count: imagePaths.length,
+            effect: WormEffect(
+              dotHeight: 10,
+              dotWidth: 10,
+              activeDotColor: AppColors.white(context),
+              dotColor: AppColors.white(context).withOpacity(0.4),
+              paintStyle: PaintingStyle.fill,
+            ),
           ),
         ],
       ),

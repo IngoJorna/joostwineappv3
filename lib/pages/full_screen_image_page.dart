@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/color_constants.dart';
 import 'dart:io';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class FullScreenImagePage extends StatefulWidget {
   final List<String> imagePaths;
@@ -91,22 +92,19 @@ class _FullScreenImagePageState extends State<FullScreenImagePage> {
           ),
           if (widget.imagePaths.length > 1)
             Positioned(
-              bottom: 64, // Move dots higher up from the bottom
+              bottom: 64,
               left: 0,
               right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  widget.imagePaths.length,
-                  (i) => Container(
-                    width: 14,
-                    height: 14,
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i == _currentIndex ? AppColors.white(context) : AppColors.white(context).withOpacity(0.4),
-                      border: Border.all(color: AppColors.white54(context), width: 1),
-                    ),
+              child: Center(
+                child: SmoothPageIndicator(
+                  controller: _pageController,
+                  count: widget.imagePaths.length,
+                  effect: WormEffect(
+                    dotHeight: 14,
+                    dotWidth: 14,
+                    activeDotColor: AppColors.white(context),
+                    dotColor: AppColors.white(context).withOpacity(0.4),
+                    paintStyle: PaintingStyle.fill,
                   ),
                 ),
               ),
