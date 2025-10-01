@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
 import '../../core/constants/color_constants.dart';
 
-class WineListFilterDialog extends StatelessWidget {
+class WineListFilterDialog extends StatefulWidget {
   final List<String> selectedKind;
   final List<String> selectedType;
   final List<String> selectedStorage;
@@ -10,6 +10,8 @@ class WineListFilterDialog extends StatelessWidget {
   final double? maxPrice;
   final String? sortCategory;
   final String? sortDirection;
+  final String? shelfLifeStart;
+  final String? shelfLifeEnd;
   final ValueChanged<List<String>> onKindChanged;
   final ValueChanged<List<String>> onTypeChanged;
   final ValueChanged<List<String>> onStorageChanged;
@@ -17,6 +19,8 @@ class WineListFilterDialog extends StatelessWidget {
   final ValueChanged<double?> onMaxPriceChanged;
   final ValueChanged<String?> onSortCategoryChanged;
   final ValueChanged<String?> onSortDirectionChanged;
+  final ValueChanged<String?> onShelfLifeStartChanged;
+  final ValueChanged<String?> onShelfLifeEndChanged;
   final VoidCallback onClearAll;
 
   const WineListFilterDialog({
@@ -28,6 +32,8 @@ class WineListFilterDialog extends StatelessWidget {
     required this.maxPrice,
     required this.sortCategory,
     required this.sortDirection,
+    required this.shelfLifeStart,
+    required this.shelfLifeEnd,
     required this.onKindChanged,
     required this.onTypeChanged,
     required this.onStorageChanged,
@@ -35,14 +41,37 @@ class WineListFilterDialog extends StatelessWidget {
     required this.onMaxPriceChanged,
     required this.onSortCategoryChanged,
     required this.onSortDirectionChanged,
+    required this.onShelfLifeStartChanged,
+    required this.onShelfLifeEndChanged,
     required this.onClearAll,
   }) : super(key: key);
 
   @override
+  State<WineListFilterDialog> createState() => _WineListFilterDialogState();
+}
+
+class _WineListFilterDialogState extends State<WineListFilterDialog> {
+  late List<String> kind;
+  late List<String> type;
+  late List<String> storage;
+  late String? shelfLifeStart;
+  late String? shelfLifeEnd;
+
+  @override
+  void initState() {
+    super.initState();
+    kind = List<String>.from(widget.selectedKind);
+    type = List<String>.from(widget.selectedType);
+    storage = List<String>.from(widget.selectedStorage);
+    shelfLifeStart = widget.shelfLifeStart;
+    shelfLifeEnd = widget.shelfLifeEnd;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final kinds = ['Red', 'White', 'Rose'];
-    final types = ['Standard', 'Dessert', 'Sparkling'];
-    final storages = ['Standard', 'Preserve', 'Archive'];
+  final kinds = ['Red', 'White', 'Rose'];
+  final types = ['Standard', 'Dessert', 'Sparkling'];
+  final storages = ['Standard', 'Preserve', 'Archive'];
     return Padding(
       padding: EdgeInsets.only(
         left: 24,
@@ -77,11 +106,14 @@ class WineListFilterDialog extends StatelessWidget {
               ),
               buttonIcon: Icon(Icons.wine_bar, color: AppColors.white70(context)),
               buttonText: Text(
-                selectedKind.isEmpty ? 'Select Kind' : selectedKind.join(', '),
+                kind.isEmpty ? 'Select Kind' : kind.join(', '),
                 style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.w600, fontSize: 16),
               ),
-              initialValue: selectedKind,
-              onConfirm: onKindChanged,
+              initialValue: kind,
+              onConfirm: (values) {
+                setState(() => kind = List<String>.from(values));
+                widget.onKindChanged(values);
+              },
               chipDisplay: MultiSelectChipDisplay.none(),
               dialogWidth: MediaQuery.of(context).size.width * 0.85,
               dialogHeight: 300,
@@ -103,11 +135,14 @@ class WineListFilterDialog extends StatelessWidget {
               ),
               buttonIcon: Icon(Icons.category, color: AppColors.white70(context)),
               buttonText: Text(
-                selectedType.isEmpty ? 'Select Type' : selectedType.join(', '),
+                type.isEmpty ? 'Select Type' : type.join(', '),
                 style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.w600, fontSize: 16),
               ),
-              initialValue: selectedType,
-              onConfirm: onTypeChanged,
+              initialValue: type,
+              onConfirm: (values) {
+                setState(() => type = List<String>.from(values));
+                widget.onTypeChanged(values);
+              },
               chipDisplay: MultiSelectChipDisplay.none(),
               dialogWidth: MediaQuery.of(context).size.width * 0.85,
               dialogHeight: 200,
@@ -129,11 +164,14 @@ class WineListFilterDialog extends StatelessWidget {
               ),
               buttonIcon: Icon(Icons.store, color: AppColors.white70(context)),
               buttonText: Text(
-                selectedStorage.isEmpty ? 'Select Storage' : selectedStorage.join(', '),
+                storage.isEmpty ? 'Select Storage' : storage.join(', '),
                 style: TextStyle(color: AppColors.white(context), fontWeight: FontWeight.w600, fontSize: 16),
               ),
-              initialValue: selectedStorage,
-              onConfirm: onStorageChanged,
+              initialValue: storage,
+              onConfirm: (values) {
+                setState(() => storage = List<String>.from(values));
+                widget.onStorageChanged(values);
+              },
               chipDisplay: MultiSelectChipDisplay.none(),
               dialogWidth: MediaQuery.of(context).size.width * 0.85,
               dialogHeight: 200,
@@ -142,6 +180,56 @@ class WineListFilterDialog extends StatelessWidget {
               itemsTextStyle: TextStyle(color: AppColors.white(context)),
               selectedItemsTextStyle: TextStyle(color: kRedAccent, fontWeight: FontWeight.bold),
               checkColor: AppColors.white(context),
+            ),
+            SizedBox(height: 8),
+            Text('Shelf Life Start', style: TextStyle(color: AppColors.white70(context))),
+            TextFormField(
+              initialValue: shelfLifeStart ?? '',
+              decoration: InputDecoration(
+                labelText: 'Start (YYYY-MM-DD)',
+                labelStyle: TextStyle(color: AppColors.white70(context)),
+                filled: true,
+                fillColor: AppColors.inputFill(context),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.border(context), width: 1),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: kRedAccent, width: 2),
+                ),
+              ),
+              style: TextStyle(color: AppColors.white(context)),
+              onChanged: (value) {
+                setState(() => shelfLifeStart = value);
+                widget.onShelfLifeStartChanged(value);
+              },
+            ),
+            SizedBox(height: 8),
+            Text('Shelf Life End', style: TextStyle(color: AppColors.white70(context))),
+            TextFormField(
+              initialValue: shelfLifeEnd ?? '',
+              decoration: InputDecoration(
+                labelText: 'End (YYYY-MM-DD)',
+                labelStyle: TextStyle(color: AppColors.white70(context)),
+                filled: true,
+                fillColor: AppColors.inputFill(context),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.border(context), width: 1),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: kRedAccent, width: 2),
+                ),
+              ),
+              style: TextStyle(color: AppColors.white(context)),
+              onChanged: (value) {
+                setState(() => shelfLifeEnd = value);
+                widget.onShelfLifeEndChanged(value);
+              },
             ),
             SizedBox(height: 8),
             const SizedBox(height: 16),
@@ -156,8 +244,8 @@ class WineListFilterDialog extends StatelessWidget {
                     [
                       'Name', 'Year', 'Kind', 'Type', 'Grape', 'Winery', 'Region', 'Country', 'Storage', 'Price'
                     ],
-                    sortCategory,
-                    onSortCategoryChanged,
+                    widget.sortCategory,
+                    widget.onSortCategoryChanged,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -166,8 +254,8 @@ class WineListFilterDialog extends StatelessWidget {
                     context,
                     'Direction',
                     ['Ascending', 'Descending'],
-                    sortDirection,
-                    onSortDirectionChanged,
+                    widget.sortDirection,
+                    widget.onSortDirectionChanged,
                   ),
                 ),
               ],
@@ -179,7 +267,7 @@ class WineListFilterDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: TextFormField(
-                    initialValue: minPrice?.toString() ?? '',
+                    initialValue: widget.minPrice?.toString() ?? '',
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: 'Min',
@@ -197,13 +285,15 @@ class WineListFilterDialog extends StatelessWidget {
                       ),
                     ),
                     style: TextStyle(color: AppColors.white(context)),
-                    onChanged: (value) => onMinPriceChanged(double.tryParse(value)),
+                    onChanged: (value) {
+                      widget.onMinPriceChanged(double.tryParse(value));
+                    },
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextFormField(
-                    initialValue: maxPrice?.toString() ?? '',
+                    initialValue: widget.maxPrice?.toString() ?? '',
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: 'Max',
@@ -221,7 +311,9 @@ class WineListFilterDialog extends StatelessWidget {
                       ),
                     ),
                     style: TextStyle(color: AppColors.white(context)),
-                    onChanged: (value) => onMaxPriceChanged(double.tryParse(value)),
+                    onChanged: (value) {
+                      widget.onMaxPriceChanged(double.tryParse(value));
+                    },
                   ),
                 ),
               ],
@@ -237,7 +329,7 @@ class WineListFilterDialog extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
-                onPressed: onClearAll,
+                onPressed: widget.onClearAll,
                 child: const Text('Clear All'),
               ),
             ),

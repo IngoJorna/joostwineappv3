@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 import '../data/db/wine_database.dart';
-import 'wine_detail_page.dart';
 import 'add_wine_page.dart';
-import 'wine_list/wine_card.dart';
+import 'wine_list/wine_list_filter_dialog.dart';
 import 'wine_list/wine_list_search_bar.dart';
 import 'wine_list/wine_list_empty_state.dart';
 import 'wine_list/wine_list_bottom_space.dart';
@@ -13,7 +10,7 @@ import 'wine_list/wine_list_view.dart';
 
 import '../core/constants/color_constants.dart';
 // Removed unused import
-import 'wine_list/wine_list_filter_dialog.dart';
+// Removed unused import
 
 class WineListPage extends StatefulWidget {
   const WineListPage({super.key});
@@ -53,6 +50,8 @@ class WineListPageState extends State<WineListPage> {
   List<String> _selectedStorage = [];
   double? _minPrice, _maxPrice;
   String? _sortCategory, _sortDirection;
+  String? _selectedShelfLifeStart;
+  String? _selectedShelfLifeEnd;
 
   @override
   void initState() {
@@ -110,7 +109,7 @@ class WineListPageState extends State<WineListPage> {
 
   @override
   Widget build(BuildContext context) {
-    List<Wine> filteredWines = _wines;
+  List<Wine> filteredWines = _wines;
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();
       filteredWines = filteredWines.where((wine) =>
@@ -131,19 +130,25 @@ class WineListPageState extends State<WineListPage> {
           .replaceAll('ë', 'e');
       }
       final selectedKindNorms = _selectedKind.map(normalizeKind).toSet();
-      filteredWines = filteredWines.where((wine) => selectedKindNorms.contains(normalizeKind(wine.kind))).toList();
+  filteredWines = filteredWines.where((wine) => selectedKindNorms.contains(normalizeKind(wine.kind))).toList();
     }
     if (_selectedType.isNotEmpty) {
-      filteredWines = filteredWines.where((wine) => _selectedType.contains(wine.type)).toList();
+  filteredWines = filteredWines.where((wine) => _selectedType.contains(wine.type)).toList();
     }
     if (_selectedStorage.isNotEmpty) {
-      filteredWines = filteredWines.where((wine) => _selectedStorage.contains(wine.storage)).toList();
+  filteredWines = filteredWines.where((wine) => _selectedStorage.contains(wine.storage)).toList();
     }
     if (_minPrice != null) {
-      filteredWines = filteredWines.where((wine) => wine.price >= _minPrice!).toList();
+  filteredWines = filteredWines.where((wine) => wine.price >= _minPrice!).toList();
     }
     if (_maxPrice != null) {
-      filteredWines = filteredWines.where((wine) => wine.price <= _maxPrice!).toList();
+  filteredWines = filteredWines.where((wine) => wine.price <= _maxPrice!).toList();
+    }
+    if (_selectedShelfLifeStart != null && _selectedShelfLifeStart!.isNotEmpty) {
+      filteredWines = filteredWines.where((wine) => wine.shelfLifeStart != null && wine.shelfLifeStart!.compareTo(_selectedShelfLifeStart!) >= 0).toList();
+    }
+    if (_selectedShelfLifeEnd != null && _selectedShelfLifeEnd!.isNotEmpty) {
+      filteredWines = filteredWines.where((wine) => wine.shelfLifeEnd != null && wine.shelfLifeEnd!.compareTo(_selectedShelfLifeEnd!) <= 0).toList();
     }
     if (_sortCategory != null && _sortDirection != null) {
       filteredWines.sort((a, b) {
@@ -249,6 +254,8 @@ class WineListPageState extends State<WineListPage> {
           maxPrice: _maxPrice,
           sortCategory: _sortCategory,
           sortDirection: _sortDirection,
+          shelfLifeStart: _selectedShelfLifeStart,
+          shelfLifeEnd: _selectedShelfLifeEnd,
           onKindChanged: (values) => setState(() => _selectedKind = List<String>.from(values)),
           onTypeChanged: (values) => setState(() => _selectedType = List<String>.from(values)),
           onStorageChanged: (values) => setState(() => _selectedStorage = List<String>.from(values)),
@@ -256,6 +263,8 @@ class WineListPageState extends State<WineListPage> {
           onMaxPriceChanged: (value) => setState(() => _maxPrice = value),
           onSortCategoryChanged: (value) => setState(() => _sortCategory = value),
           onSortDirectionChanged: (value) => setState(() => _sortDirection = value),
+          onShelfLifeStartChanged: (value) => setState(() => _selectedShelfLifeStart = value),
+          onShelfLifeEndChanged: (value) => setState(() => _selectedShelfLifeEnd = value),
           onClearAll: () {
             setState(() {
               _selectedKind = [];
@@ -266,6 +275,8 @@ class WineListPageState extends State<WineListPage> {
               _sortCategory = null;
               _sortDirection = null;
               _searchQuery = '';
+              _selectedShelfLifeStart = null;
+              _selectedShelfLifeEnd = null;
             });
             Navigator.of(context).pop();
           },
