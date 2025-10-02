@@ -153,7 +153,7 @@ class WineListPageState extends State<WineListPage> {
             cmp = a.name.toLowerCase().compareTo(b.name.toLowerCase());
             break;
           case 'Year':
-            cmp = a.year.compareTo(b.year);
+            cmp = (a.year ?? 0).compareTo(b.year ?? 0);
             break;
           case 'Kind':
             cmp = a.kind.toLowerCase().compareTo(b.kind.toLowerCase());

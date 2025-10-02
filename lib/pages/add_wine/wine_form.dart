@@ -7,7 +7,7 @@ import 'wine_image_picker.dart';
 class WineForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final String name;
-  final int year;
+  final int? year;
   final double price;
   final String kind;
   final String type;
@@ -49,7 +49,7 @@ class WineForm extends StatelessWidget {
     super.key,
     required this.formKey,
     required this.name,
-    required this.year,
+  this.year,
     required this.price,
     required this.kind,
     required this.type,
@@ -126,26 +126,6 @@ class WineForm extends StatelessWidget {
                 const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Year', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
-                ),
-                const SizedBox(height: 4),
-                _buildTextField(
-                  context,
-                  'Year',
-                  initialValue: year.toString(),
-                  keyboardType: TextInputType.number,
-                  onChanged: (v) => onYearChanged(int.tryParse(v) ?? year),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Required';
-                    final val = int.tryParse(v);
-                    if (val == null) return 'Invalid year';
-                    if (val < 1800 || val > DateTime.now().year + 1) return 'Year out of range';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerLeft,
                   child: Text('Kind', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                 ),
                 const SizedBox(height: 4),
@@ -195,6 +175,26 @@ class WineForm extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Year', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
+                const SizedBox(height: 4),
+                _buildTextField(
+                  context,
+                  'Year',
+                  initialValue: year?.toString() ?? '',
+                  keyboardType: TextInputType.number,
+                  onChanged: (v) => onYearChanged(int.tryParse(v) ?? 0),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return null;
+                    final val = int.tryParse(v);
+                    if (val == null) return 'Invalid year';
+                    if (val < 1800 || val > DateTime.now().year + 1) return 'Year out of range';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text('Type', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),

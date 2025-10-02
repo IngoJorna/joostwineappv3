@@ -3,7 +3,7 @@ import '../../core/constants/color_constants.dart';
 
 class WineDetailMainInfo extends StatelessWidget {
   final String name;
-  final int year;
+  final int? year;
   final String kind;
   final String? imageFront;
   final String? imageBack;
@@ -11,7 +11,7 @@ class WineDetailMainInfo extends StatelessWidget {
   const WineDetailMainInfo({
     Key? key,
     required this.name,
-    required this.year,
+  this.year,
     required this.kind,
     required this.imageFront,
     required this.imageBack,
@@ -43,18 +43,32 @@ class WineDetailMainInfo extends StatelessWidget {
           swipeableImages,
           const SizedBox(height: 16),
           const SizedBox(height: 8),
-          Center(
-            child: Text(
-              '$year - $kind',
-              style: TextStyle(
-                color: AppColors.white70(context),
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.1,
+          if (year != null && year != 0)
+            Center(
+              child: Text(
+                '$year - $kind',
+                style: TextStyle(
+                  color: AppColors.white70(context),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.1,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
+            )
+          else
+            Center(
+              child: Text(
+                '$kind',
+                style: TextStyle(
+                  color: AppColors.white70(context),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.1,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
         ],
       ),
     );

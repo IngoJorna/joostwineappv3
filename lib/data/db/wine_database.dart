@@ -9,7 +9,7 @@ import '../../core/services/search_query_parser.dart';
 class Wine {
   final int? id;
   final String name;
-  final int year;
+  final int? year;
   final double price;
   final String kind;
   final String type;
@@ -31,7 +31,7 @@ class Wine {
   Wine({
     this.id,
     required this.name,
-    required this.year,
+    this.year,
     required this.price,
     required this.kind,
     required this.type,
@@ -47,15 +47,15 @@ class Wine {
     this.shop,
     this.qualification,
     this.size,
-  this.shelfLifeStart,
-  this.shelfLifeEnd,
+    this.shelfLifeStart,
+    this.shelfLifeEnd,
   });
 
   Map<String, dynamic> toMap() {
     return {
       'id': id,
       'name': name,
-      'year': year,
+      'year': year ?? 0,
       'price': price,
       'kind': kind,
       'type': type,
@@ -71,8 +71,8 @@ class Wine {
       'shop': shop,
       'qualification': qualification,
       'size': size,
-  'shelfLifeStart': shelfLifeStart,
-  'shelfLifeEnd': shelfLifeEnd,
+      'shelfLifeStart': shelfLifeStart,
+      'shelfLifeEnd': shelfLifeEnd,
     };
   }
 
@@ -80,7 +80,7 @@ class Wine {
     return Wine(
       id: map['id'],
       name: map['name'],
-      year: map['year'],
+      year: map['year'] == null ? null : (map['year'] is int ? map['year'] : int.tryParse(map['year'].toString())),
       price: map['price'],
       kind: map['kind'],
       type: map['type'],
@@ -96,8 +96,8 @@ class Wine {
       shop: map['shop'],
       qualification: map['qualification'],
       size: map['size'] != null ? (map['size'] is double ? map['size'] : double.tryParse(map['size'].toString())) : null,
-  shelfLifeStart: map['shelfLifeStart'] != null ? int.tryParse(map['shelfLifeStart'].toString()) : null,
-  shelfLifeEnd: map['shelfLifeEnd'] != null ? int.tryParse(map['shelfLifeEnd'].toString()) : null,
+      shelfLifeStart: map['shelfLifeStart'] != null ? int.tryParse(map['shelfLifeStart'].toString()) : null,
+      shelfLifeEnd: map['shelfLifeEnd'] != null ? int.tryParse(map['shelfLifeEnd'].toString()) : null,
     );
   }
 }

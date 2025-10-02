@@ -2,7 +2,7 @@ import '../../data/db/wine_database.dart' show Wine;
 
 class WineFormModel {
   String name;
-  int year;
+  int? year;
   double price;
   String kind;
   String type;
@@ -23,7 +23,7 @@ class WineFormModel {
 
   WineFormModel({
     this.name = '',
-    this.year = 2000,
+  this.year,
     this.price = 0.0,
     this.kind = '',
     this.type = '',
@@ -39,14 +39,14 @@ class WineFormModel {
     this.shop,
     this.qualification,
     this.size,
-    this.shelfLifeStart,
-    this.shelfLifeEnd,
+  this.shelfLifeStart = null,
+  this.shelfLifeEnd = null,
   });
 
   factory WineFormModel.fromWine(Wine wine) {
     return WineFormModel(
       name: wine.name,
-      year: wine.year,
+  year: wine.year == 0 ? null : wine.year,
       price: wine.price,
       kind: wine.kind,
       type: wine.type,

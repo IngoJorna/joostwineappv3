@@ -20,7 +20,7 @@ class AddWinePage extends StatefulWidget {
 class _AddWinePageState extends State<AddWinePage> {
   final _formKey = GlobalKey<FormState>();
   WineFormModel _formModel = WineFormModel(
-    year: WinePresets.defaultYear,
+    year: null,
     price: WinePresets.defaultPrice,
     kind: WinePresets.defaultKind,
     type: WinePresets.defaultType,
@@ -148,8 +148,8 @@ class _AddWinePageState extends State<AddWinePage> {
                           onShopChanged: (v) => setState(() => _formModel.shop = v),
                           onQualificationChanged: (v) => setState(() => _formModel.qualification = v),
                           onSizeChanged: (v) => setState(() => _formModel.size = v),
-                          onShelfLifeStartChanged: (v) => setState(() => _formModel.shelfLifeStart = int.tryParse(v)),
-                          onShelfLifeEndChanged: (v) => setState(() => _formModel.shelfLifeEnd = int.tryParse(v)),
+                          onShelfLifeStartChanged: (v) => setState(() => _formModel.shelfLifeStart = v.isEmpty ? null : int.tryParse(v)),
+                          onShelfLifeEndChanged: (v) => setState(() => _formModel.shelfLifeEnd = v.isEmpty ? null : int.tryParse(v)),
                         ),
                         SizedBox(height: isTablet ? 120 : 80), // Space for sticky button
                       ],

@@ -194,13 +194,14 @@ class WineCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          Text(
-                            '${wine.year}',
-                            style: TextStyle(
-                              color: AppColors.isDark(context) ? Colors.white70 : Color(0xFF424242),
-                              fontSize: 15,
+                          if (wine.year != null && wine.year != 0)
+                            Text(
+                              '${wine.year}',
+                              style: TextStyle(
+                                color: AppColors.isDark(context) ? Colors.white70 : Color(0xFF424242),
+                                fontSize: 15,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                       const SizedBox(width: 16),
