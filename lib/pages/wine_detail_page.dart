@@ -176,9 +176,9 @@ class _WineDetailPageState extends State<WineDetailPage> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(child: WineDetailTile(label: 'Shelf Life Start', value: wine.shelfLifeStart != null ? wine.shelfLifeStart!.split('T').first : '-', large: true)),
+                    Expanded(child: WineDetailTile(label: 'Shelf Life Start', value: wine.shelfLifeStart != null ? wine.shelfLifeStart.toString() : '-', large: true)),
                     const SizedBox(width: 16),
-                    Expanded(child: WineDetailTile(label: 'Shelf Life End', value: wine.shelfLifeEnd != null ? wine.shelfLifeEnd!.split('T').first : '-', large: true)),
+                    Expanded(child: WineDetailTile(label: 'Shelf Life End', value: wine.shelfLifeEnd != null ? wine.shelfLifeEnd.toString() : '-', large: true)),
                   ],
                 ),
                 const SizedBox(height: 16),

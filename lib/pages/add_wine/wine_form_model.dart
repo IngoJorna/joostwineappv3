@@ -18,8 +18,8 @@ class WineFormModel {
   String? shop;
   String? qualification;
   double? size;
-  String? shelfLifeStart;
-  String? shelfLifeEnd;
+  int? shelfLifeStart;
+  int? shelfLifeEnd;
 
   WineFormModel({
     this.name = '',
@@ -62,8 +62,8 @@ class WineFormModel {
       shop: wine.shop,
       qualification: wine.qualification,
       size: wine.size,
-      shelfLifeStart: wine.shelfLifeStart,
-      shelfLifeEnd: wine.shelfLifeEnd,
+  shelfLifeStart: wine.shelfLifeStart,
+  shelfLifeEnd: wine.shelfLifeEnd,
     );
   }
 }

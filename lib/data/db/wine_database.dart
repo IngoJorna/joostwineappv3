@@ -25,8 +25,8 @@ class Wine {
   final String? shop;
   final String? qualification;
   final double? size;
-  final String? shelfLifeStart; // ISO date string
-  final String? shelfLifeEnd;   // ISO date string
+  final int? shelfLifeStart; // year
+  final int? shelfLifeEnd;   // year
 
   Wine({
     this.id,
@@ -47,8 +47,8 @@ class Wine {
     this.shop,
     this.qualification,
     this.size,
-    this.shelfLifeStart,
-    this.shelfLifeEnd,
+  this.shelfLifeStart,
+  this.shelfLifeEnd,
   });
 
   Map<String, dynamic> toMap() {
@@ -71,8 +71,8 @@ class Wine {
       'shop': shop,
       'qualification': qualification,
       'size': size,
-      'shelfLifeStart': shelfLifeStart,
-      'shelfLifeEnd': shelfLifeEnd,
+  'shelfLifeStart': shelfLifeStart,
+  'shelfLifeEnd': shelfLifeEnd,
     };
   }
 
@@ -96,8 +96,8 @@ class Wine {
       shop: map['shop'],
       qualification: map['qualification'],
       size: map['size'] != null ? (map['size'] is double ? map['size'] : double.tryParse(map['size'].toString())) : null,
-      shelfLifeStart: map['shelfLifeStart'],
-      shelfLifeEnd: map['shelfLifeEnd'],
+  shelfLifeStart: map['shelfLifeStart'] != null ? int.tryParse(map['shelfLifeStart'].toString()) : null,
+  shelfLifeEnd: map['shelfLifeEnd'] != null ? int.tryParse(map['shelfLifeEnd'].toString()) : null,
     );
   }
 }

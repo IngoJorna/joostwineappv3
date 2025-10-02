@@ -50,8 +50,8 @@ class WineListPageState extends State<WineListPage> {
   List<String> _selectedStorage = [];
   double? _minPrice, _maxPrice;
   String? _sortCategory, _sortDirection;
-  String? _selectedShelfLifeStart;
-  String? _selectedShelfLifeEnd;
+  int? _selectedShelfLifeStart;
+  int? _selectedShelfLifeEnd;
 
   @override
   void initState() {
@@ -139,11 +139,11 @@ class WineListPageState extends State<WineListPage> {
     if (_maxPrice != null) {
   filteredWines = filteredWines.where((wine) => wine.price <= _maxPrice!).toList();
     }
-    if (_selectedShelfLifeStart != null && _selectedShelfLifeStart!.isNotEmpty) {
-      filteredWines = filteredWines.where((wine) => wine.shelfLifeStart != null && wine.shelfLifeStart!.compareTo(_selectedShelfLifeStart!) >= 0).toList();
+    if (_selectedShelfLifeStart != null) {
+      filteredWines = filteredWines.where((wine) => wine.shelfLifeStart != null && wine.shelfLifeStart! >= _selectedShelfLifeStart!).toList();
     }
-    if (_selectedShelfLifeEnd != null && _selectedShelfLifeEnd!.isNotEmpty) {
-      filteredWines = filteredWines.where((wine) => wine.shelfLifeEnd != null && wine.shelfLifeEnd!.compareTo(_selectedShelfLifeEnd!) <= 0).toList();
+    if (_selectedShelfLifeEnd != null) {
+      filteredWines = filteredWines.where((wine) => wine.shelfLifeEnd != null && wine.shelfLifeEnd! <= _selectedShelfLifeEnd!).toList();
     }
     if (_sortCategory != null && _sortDirection != null) {
       filteredWines.sort((a, b) {
@@ -268,8 +268,8 @@ class WineListPageState extends State<WineListPage> {
           maxPrice: _maxPrice,
           sortCategory: _sortCategory,
           sortDirection: _sortDirection,
-          shelfLifeStart: _selectedShelfLifeStart,
-          shelfLifeEnd: _selectedShelfLifeEnd,
+          shelfLifeStart: _selectedShelfLifeStart?.toString(),
+          shelfLifeEnd: _selectedShelfLifeEnd?.toString(),
           onKindChanged: (values) => setState(() => _selectedKind = List<String>.from(values)),
           onTypeChanged: (values) => setState(() => _selectedType = List<String>.from(values)),
           onStorageChanged: (values) => setState(() => _selectedStorage = List<String>.from(values)),
@@ -277,8 +277,8 @@ class WineListPageState extends State<WineListPage> {
           onMaxPriceChanged: (value) => setState(() => _maxPrice = value),
           onSortCategoryChanged: (value) => setState(() => _sortCategory = value),
           onSortDirectionChanged: (value) => setState(() => _sortDirection = value),
-          onShelfLifeStartChanged: (value) => setState(() => _selectedShelfLifeStart = value),
-          onShelfLifeEndChanged: (value) => setState(() => _selectedShelfLifeEnd = value),
+          onShelfLifeStartChanged: (value) => setState(() => _selectedShelfLifeStart = value != null ? int.tryParse(value) : null),
+          onShelfLifeEndChanged: (value) => setState(() => _selectedShelfLifeEnd = value != null ? int.tryParse(value) : null),
           onClearAll: () {
             setState(() {
               _selectedKind = [];

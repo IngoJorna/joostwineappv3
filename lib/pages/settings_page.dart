@@ -66,6 +66,15 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  int? _parseYear(dynamic value) {
+    if (value == null) return null;
+    final str = value.toString();
+    final intVal = int.tryParse(str);
+    if (intVal != null) return intVal;
+    final doubleVal = double.tryParse(str);
+    if (doubleVal != null) return doubleVal.round();
+    return null;
+  }
 
   late ThemeMode _selectedMode;
   String? _csvImportStatus;
@@ -88,9 +97,9 @@ class _SettingsPageState extends State<SettingsPage> {
         map[header[j].toString()] = row[j];
       }
       try {
-  // Normalize kind: treat 'Rosé' and 'rose' as 'Rose'
+        // Normalize kind: treat 'Rosé' and 'rose' as 'Rose'
         String kind = (map['kind'] ?? '').toString().trim();
-  if (kind.toLowerCase() == 'rosé' || kind.toLowerCase() == 'rose') {
+        if (kind.toLowerCase() == 'rosé' || kind.toLowerCase() == 'rose') {
           kind = 'Rose';
         }
         wines.add(Wine(
@@ -108,6 +117,11 @@ class _SettingsPageState extends State<SettingsPage> {
           comment: map['comment'] ?? '',
           imageFront: map['imageFront']?.toString(),
           imageBack: map['imageBack']?.toString(),
+          shop: map['shop']?.toString(),
+          qualification: map['qualification']?.toString(),
+          size: map['size'] != null ? double.tryParse(map['size'].toString()) : null,
+          shelfLifeStart: map['shelfLifeStart'] != null ? _parseYear(map['shelfLifeStart']) : null,
+          shelfLifeEnd: map['shelfLifeEnd'] != null ? _parseYear(map['shelfLifeEnd']) : null,
         ));
       } catch (_) {
         // skip invalid row

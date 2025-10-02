@@ -293,56 +293,42 @@ class WineForm extends StatelessWidget {
                   const SizedBox(height: 16),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Shelf Life Start', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                    child: Text('Shelf Life Start (Year)', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                   ),
                   const SizedBox(height: 4),
-                  GestureDetector(
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: shelfLifeStart != null ? DateTime.tryParse(shelfLifeStart!) ?? DateTime.now() : DateTime.now(),
-                        firstDate: DateTime(1900),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null) {
-                        onShelfLifeStartChanged?.call(picked.toIso8601String());
-                      }
+                  _buildTextField(
+                    context,
+                    'Shelf Life Start',
+                    initialValue: shelfLifeStart ?? '',
+                    keyboardType: TextInputType.number,
+                    onChanged: onShelfLifeStartChanged,
+                    validator: (v) {
+                      if (v == null || v.isEmpty) return null;
+                      final val = int.tryParse(v);
+                      if (val == null) return 'Invalid year';
+                      if (val < 1800 || val > DateTime.now().year + 50) return 'Year out of range';
+                      return null;
                     },
-                    child: AbsorbPointer(
-                      child: _buildTextField(
-                        context,
-                        'Shelf Life Start',
-                        initialValue: shelfLifeStart != null ? shelfLifeStart!.split('T').first : '',
-                        onChanged: (_) {},
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 16),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Shelf Life End', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
+                    child: Text('Shelf Life End (Year)', style: TextStyle(color: AppColors.white54(context), fontWeight: FontWeight.bold, fontSize: 12)),
                   ),
                   const SizedBox(height: 4),
-                  GestureDetector(
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: shelfLifeEnd != null ? DateTime.tryParse(shelfLifeEnd!) ?? DateTime.now() : DateTime.now(),
-                        firstDate: DateTime(1900),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null) {
-                        onShelfLifeEndChanged?.call(picked.toIso8601String());
-                      }
+                  _buildTextField(
+                    context,
+                    'Shelf Life End',
+                    initialValue: shelfLifeEnd ?? '',
+                    keyboardType: TextInputType.number,
+                    onChanged: onShelfLifeEndChanged,
+                    validator: (v) {
+                      if (v == null || v.isEmpty) return null;
+                      final val = int.tryParse(v);
+                      if (val == null) return 'Invalid year';
+                      if (val < 1800 || val > DateTime.now().year + 50) return 'Year out of range';
+                      return null;
                     },
-                    child: AbsorbPointer(
-                      child: _buildTextField(
-                        context,
-                        'Shelf Life End',
-                        initialValue: shelfLifeEnd != null ? shelfLifeEnd!.split('T').first : '',
-                        onChanged: (_) {},
-                      ),
-                    ),
                   ),
                 const SizedBox(height: 24),
                 Divider(thickness: 1, height: 1, color: AppColors.white54(context)),

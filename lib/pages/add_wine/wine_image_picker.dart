@@ -27,9 +27,48 @@ class WineImagePicker extends StatelessWidget {
           onTap: () async {
             try {
               final picker = ImagePicker();
-              final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-              if (pickedFile != null) {
-                onPicked(File(pickedFile.path));
+              // Show dialog to choose source
+              final source = await showDialog<ImageSource>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  backgroundColor: const Color(0xFF232323),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  title: const Text('Add Image', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        leading: Icon(Icons.photo_library, color: Colors.white),
+                        title: const Text('Choose from Gallery', style: TextStyle(color: Colors.white)),
+                        onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
+                        tileColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        hoverColor: Colors.white12,
+                      ),
+                      SizedBox(height: 8),
+                      ListTile(
+                        leading: Icon(Icons.camera_alt, color: Colors.white),
+                        title: const Text('Take a Photo', style: TextStyle(color: Colors.white)),
+                        onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
+                        tileColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        hoverColor: Colors.white12,
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      child: const Text('Cancel', style: TextStyle(color: Colors.white)),
+                    ),
+                  ],
+                ),
+              );
+              if (source != null) {
+                final pickedFile = await picker.pickImage(source: source);
+                if (pickedFile != null) {
+                  onPicked(File(pickedFile.path));
+                }
               }
             } catch (e) {
               showError('Failed to pick image.');
