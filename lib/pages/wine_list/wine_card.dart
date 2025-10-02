@@ -13,6 +13,7 @@ class WineCard extends StatelessWidget {
   final VoidCallback onIncrement;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
+  final VoidCallback? onArchive;
 
   const WineCard({
     super.key,
@@ -20,7 +21,8 @@ class WineCard extends StatelessWidget {
     required this.onDecrement,
     required this.onIncrement,
     this.onTap,
-    this.onDelete,
+  this.onDelete,
+  this.onArchive,
   });
 
 
@@ -43,51 +45,107 @@ class WineCard extends StatelessWidget {
       endActionPane: ActionPane(
         motion: const DrawerMotion(),
         children: [
-          SlidableAction(
-            onPressed: (context) {
-              final shareText = '${wine.name} (${wine.year})\n${wine.winery}, ${wine.region}, ${wine.country}\n${wine.kind} ${wine.type}';
-              Share.share(shareText);
-            },
-            backgroundColor: Color(0xFF2356C7),
-            foregroundColor: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            autoClose: true,
-            spacing: 0,
-            icon: Icons.ios_share,
-            label: 'Share',
+          Expanded(
+            child: Center(
+              child: IconButton(
+                onPressed: () {
+                  final shareText = '${wine.name} (${wine.year})\n${wine.winery}, ${wine.region}, ${wine.country}\n${wine.kind} ${wine.type}';
+                  Share.share(shareText);
+                },
+                icon: Icon(Icons.ios_share, size: 36, color: Colors.white),
+                tooltip: 'Share',
+              ),
+            ),
           ),
-          SlidableAction(
-            onPressed: (context) async {
-              final confirm = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  backgroundColor: const Color(0xFF232323),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  title: const Text('Delete Wine', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  content: const Text('Are you sure you want to delete this wine?', style: TextStyle(color: Colors.white70)),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(false),
-                      child: const Text('Cancel', style: TextStyle(color: Colors.white)),
+          Expanded(
+            child: Center(
+              child: IconButton(
+                onPressed: () async {
+                  final confirm = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: const Color(0xFF232323),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      title: const Text('Delete Wine', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      content: const Text('Are you sure you want to delete this wine?', style: TextStyle(color: Colors.white70)),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(false),
+                          child: const Text('Cancel', style: TextStyle(color: Colors.white)),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(true),
+                          child: const Text('Delete', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
                     ),
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(true),
-                      child: const Text('Delete', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                  );
+                  if (confirm == true && onDelete != null) {
+                    onDelete!();
+                  }
+                },
+                icon: Icon(Icons.delete_forever, size: 36, color: Colors.white),
+                tooltip: 'Delete',
+              ),
+            ),
+          ),
+          Expanded(
+            child: Center(
+              child: IconButton(
+                onPressed: () async {
+                  final confirm = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: const Color(0xFF232323),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      title: const Text('Archive Wine', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      content: const Text('Move this wine to Archive storage?', style: TextStyle(color: Colors.white70)),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(false),
+                          child: const Text('Cancel', style: TextStyle(color: Colors.white)),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(true),
+                          child: const Text('Archive', style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              );
-              if (confirm == true && onDelete != null) {
-                onDelete!();
-              }
-            },
-            backgroundColor: Color(0xFFC70039),
-            foregroundColor: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            autoClose: true,
-            spacing: 0,
-            icon: Icons.delete_forever,
-            label: 'Delete',
+                  );
+                  if (confirm == true) {
+                    final archivedWine = Wine(
+                      id: wine.id,
+                      name: wine.name,
+                      year: wine.year,
+                      price: wine.price,
+                      kind: wine.kind,
+                      type: wine.type,
+                      winery: wine.winery,
+                      grape: wine.grape,
+                      region: wine.region,
+                      country: wine.country,
+                      storage: 'Archive',
+                      amount: wine.amount,
+                      comment: wine.comment,
+                      imageFront: wine.imageFront,
+                      imageBack: wine.imageBack,
+                      shop: wine.shop,
+                      qualification: wine.qualification,
+                      size: wine.size,
+                      shelfLifeStart: wine.shelfLifeStart,
+                      shelfLifeEnd: wine.shelfLifeEnd,
+                    );
+                    await WineDatabase.updateWine(archivedWine);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Wine archived.')),
+                    );
+                    if (onArchive != null) onArchive!();
+                  }
+                },
+                icon: Icon(Icons.archive, size: 36, color: Colors.white),
+                tooltip: 'Archive',
+              ),
+            ),
           ),
         ],
       ),

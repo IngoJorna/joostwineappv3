@@ -43,6 +43,9 @@ class WineListView extends StatelessWidget {
                 await loadWines();
               }
             },
+            onArchive: () async {
+              await loadWines();
+            },
           ),
         );
       },
