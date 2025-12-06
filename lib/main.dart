@@ -1,14 +1,12 @@
 
 import 'package:flutter/material.dart';
 
-import 'pages/settings_page.dart';
-import 'pages/profile_page.dart';
-import 'pages/wine_list_page.dart';
-import 'pages/onboarding_screen.dart';
+import 'features/settings/settings_page.dart';
+import 'features/profile/profile_page.dart';
+import 'features/wine_list/wine_list_page.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'data/onboarding_service.dart';
 import 'core/constants/color_constants.dart';
-
-
 
 void main() {
   runApp(const MyApp());
@@ -45,7 +43,6 @@ class _MyAppState extends State<MyApp> {
     setState(() {
       _themeMode = mode;
     });
-    // Optionally persist theme mode if desired
   }
 
   void _onOnboardingComplete() async {
@@ -173,7 +170,3 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-
-
-
-// End of file
