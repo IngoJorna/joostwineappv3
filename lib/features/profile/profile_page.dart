@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:joostwineappv3/core/constants/color_constants.dart';
+import 'package:go_router/go_router.dart';
 
 
 class ProfilePage extends StatelessWidget {
@@ -31,7 +32,7 @@ class ProfilePage extends StatelessWidget {
                           IconButton(
                             icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
                             onPressed: () {
-                              Navigator.of(context).pop();
+                              context.pop();
                             },
                           ),
                           const SizedBox(width: 8),

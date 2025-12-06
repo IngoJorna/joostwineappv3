@@ -6,6 +6,8 @@ import 'package:joostwineappv3/data/services/wine_service.dart';
 import 'package:joostwineappv3/data/models/wines.dart';
 import 'components/wine_form.dart';
 import 'components/wine_form_model.dart';
+import 'package:go_router/go_router.dart';
+
 
 class AddWinePage extends StatefulWidget {
   final Function() onWineAdded;
@@ -93,7 +95,7 @@ class _AddWinePageState extends State<AddWinePage> {
                               IconButton(
                                 icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
                                 onPressed: () {
-                                  Navigator.of(context).pop();
+                                  context.pop();
                                 },
                               ),
                               SizedBox(width: isTablet ? 16 : 8),
@@ -206,11 +208,11 @@ class _AddWinePageState extends State<AddWinePage> {
                               if (widget.wineToEdit != null) {
                                 await _wineService.updateWine(wine);
                                 widget.onWineAdded();
-                                Navigator.of(context).pop(wine);
+                                context.pop(wine);
                               } else {
                                 await _wineService.insertWine(wine);
                                 widget.onWineAdded();
-                                Navigator.of(context).pop();
+                                context.pop();
                               }
                             } catch (e) {
                               _showError('Failed to save wine.', e);

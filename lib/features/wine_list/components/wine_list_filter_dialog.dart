@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:multi_select_flutter/multi_select_flutter.dart';
 import 'package:joostwineappv3/core/constants/color_constants.dart';
+import 'package:go_router/go_router.dart';
 
 class WineListFilterDialog extends StatefulWidget {
   final List<String> selectedKind;

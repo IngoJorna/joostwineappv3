@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:joostwineappv3/core/constants/color_constants.dart';
 import 'dart:io';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import 'package:go_router/go_router.dart';
 
 class FullScreenImagePage extends StatefulWidget {
   final List<String> imagePaths;
@@ -128,7 +129,7 @@ class _FullScreenImagePageState extends State<FullScreenImagePage> {
                 icon: Icon(Icons.arrow_back, color: AppColors.white(context), size: 32),
                 onPressed: () async {
                   try {
-                    Navigator.of(context).pop();
+                    context.pop();
                   } catch (e) {
                     _showError('Failed to go back.');
                   }

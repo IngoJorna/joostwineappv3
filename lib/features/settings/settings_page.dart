@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:joostwineappv3/core/constants/color_constants.dart';
 import 'package:joostwineappv3/data/models/wines.dart';
 import 'package:joostwineappv3/data/repositories/wine_repository.dart';
+import 'package:go_router/go_router.dart';
 
   Future<void> _exportWineListAsCsv(BuildContext context) async {
     try {
@@ -234,7 +235,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           IconButton(
                             icon: Icon(Icons.arrow_back, color: AppColors.white(context)),
                             onPressed: () {
-                              Navigator.of(context).pop();
+                              context.pop();
                             },
                           ),
                           const SizedBox(width: 8),

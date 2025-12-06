@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'features/settings/settings_page.dart';
 import 'features/profile/profile_page.dart';
@@ -7,11 +7,11 @@ import 'features/wine_list/wine_list_page.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'data/onboarding_service.dart';
 import 'core/constants/color_constants.dart';
+import 'core/navigation/router.dart';
 
 void main() {
   runApp(const MyApp());
 }
-
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -61,9 +61,17 @@ class _MyAppState extends State<MyApp> {
         ),
       );
     }
-    return MaterialApp(
+
+    if (_showOnboarding) {
+      return MaterialApp(
+        home: OnboardingScreen(onComplete: _onOnboardingComplete),
+      );
+    }
+
+    return MaterialApp.router(
       title: 'Wine List',
       debugShowCheckedModeBanner: false,
+      routerConfig: createAppRouter(_themeMode, _setThemeMode),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.red, brightness: Brightness.light),
@@ -81,19 +89,18 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       themeMode: _themeMode,
-      home: _showOnboarding
-          ? OnboardingScreen(onComplete: _onOnboardingComplete)
-          : HomePage(themeMode: _themeMode, onThemeChanged: _setThemeMode),
     );
   }
 }
 
-
-
 class HomePage extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeChanged;
-  const HomePage({super.key, required this.themeMode, required this.onThemeChanged});
+  const HomePage({
+    super.key,
+    required this.themeMode,
+    required this.onThemeChanged,
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -103,7 +110,6 @@ class _HomePageState extends State<HomePage> {
   final GlobalKey<WineListPageState> _wineListKey = GlobalKey<WineListPageState>();
 
   void _handleWinesImported() {
-    // Call reload on WineListPage
     _wineListKey.currentState?.loadWines();
   }
 
@@ -113,8 +119,8 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         backgroundColor: AppColors.background(context),
         elevation: 0,
-        scrolledUnderElevation: 0, // Prevents color/elevation change on scroll
-        surfaceTintColor: Colors.transparent, // Prevents Material 3 overlay
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -125,15 +131,7 @@ class _HomePageState extends State<HomePage> {
                 IconButton(
                   icon: Icon(Icons.settings, color: AppColors.white(context)),
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => SettingsPage(
-                          themeMode: widget.themeMode,
-                          onThemeChanged: widget.onThemeChanged,
-                          onWinesImported: _handleWinesImported,
-                        ),
-                      ),
-                    );
+                    context.pushNamed('settings', extra: widget.themeMode);
                   },
                 ),
               ],
@@ -152,11 +150,7 @@ class _HomePageState extends State<HomePage> {
                 IconButton(
                   icon: Icon(Icons.person, color: AppColors.white(context)),
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const ProfilePage(),
-                      ),
-                    );
+                    context.pushNamed('profile');
                   },
                 ),
                 const SizedBox(width: 8),

@@ -5,6 +5,7 @@ import 'components/wine_detail_image.dart';
 import 'components/wine_detail_swipeable_images.dart';
 import 'package:flutter/material.dart';
 import 'package:joostwineappv3/data/models/wines.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:joostwineappv3/core/constants/color_constants.dart';
 import 'package:joostwineappv3/features/add_wine/add_wine_page.dart';
@@ -44,14 +45,7 @@ class _WineDetailPageState extends State<WineDetailPage> {
 
   Future<void> _editWine(BuildContext context) async {
     try {
-      final result = await Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => AddWinePage(
-            onWineAdded: () {},
-            wineToEdit: wine,
-          ),
-        ),
-      );
+      final result = await context.pushNamed('editWine', extra: wine);
       if (result != null && result is Wine) {
         setState(() {
           wine = result;
@@ -74,7 +68,7 @@ class _WineDetailPageState extends State<WineDetailPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 WineDetailHeader(
-                  onBack: () => Navigator.of(context).pop(),
+                  onBack: () => context.pop(),
                   onEdit: () => _editWine(context),
                 ),
                 const SizedBox(height: 32),
@@ -96,16 +90,15 @@ class _WineDetailPageState extends State<WineDetailPage> {
                         imageBuilder: (context, path, index) => GestureDetector(
                           onTap: () async {
                             try {
-                              await Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => FullScreenImagePage(
-                                    imagePaths: [
-                                      if (wine.imageFront != null && wine.imageFront!.isNotEmpty) wine.imageFront!,
-                                      if (wine.imageBack != null && wine.imageBack!.isNotEmpty) wine.imageBack!,
-                                    ],
-                                    initialIndex: index,
-                                  ),
-                                ),
+                              await context.pushNamed(
+                                'imageFullscreen',
+                                extra: {
+                                  'imagePaths': [
+                                    if (wine.imageFront != null && wine.imageFront!.isNotEmpty) wine.imageFront!,
+                                    if (wine.imageBack != null && wine.imageBack!.isNotEmpty) wine.imageBack!,
+                                  ],
+                                  'initialIndex': index,
+                                },
                               );
                             } catch (e) {
                               _showError(context, 'Failed to open image.');

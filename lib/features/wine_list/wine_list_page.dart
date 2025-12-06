@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:joostwineappv3/data/models/wines.dart';
 import 'package:joostwineappv3/data/services/wine_service.dart';
-import 'package:joostwineappv3/features/add_wine/add_wine_page.dart';
+import 'package:go_router/go_router.dart';
 import 'components/wine_list_filter_dialog.dart';
 import 'components/wine_list_search_bar.dart';
 import 'components/wine_list_empty_state.dart';
@@ -10,8 +10,6 @@ import 'components/wine_list_view.dart';
 import 'package:joostwineappv3/data/repositories/wine_repository.dart';
 
 import 'package:joostwineappv3/core/constants/color_constants.dart';
-// Removed unused import
-// Removed unused import
 
 class WineListPage extends StatefulWidget {
   const WineListPage({super.key});
@@ -238,13 +236,7 @@ class WineListPageState extends State<WineListPage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => AddWinePage(
-                onWineAdded: loadWines,
-              ),
-            ),
-          );
+          context.pushNamed('addWine');
         },
         tooltip: 'Add Wine',
         child: const Icon(Icons.add),
@@ -293,14 +285,10 @@ class WineListPageState extends State<WineListPage> {
               _selectedShelfLifeStart = null;
               _selectedShelfLifeEnd = null;
             });
-            Navigator.of(context).pop();
+            context.pop();
           },
         );
       },
     );
   }
-
-  // _styledDropdown is still used for sort and direction, so keep it for those fields only.
-  // The kind, type, and storage filters now use MultiSelectDialogField above.
-// Removed unused _styledDropdown method
 }
