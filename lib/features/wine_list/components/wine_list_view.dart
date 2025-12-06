@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'wine_card.dart';
-import 'package:joostwineappv3/core/constants/color_constants.dart';
 import 'package:joostwineappv3/data/models/wines.dart';
 import 'package:joostwineappv3/features/wine_details/wine_detail_page.dart';
 import 'package:joostwineappv3/data/repositories/wine_repository.dart';

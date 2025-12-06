@@ -8,8 +8,6 @@ import 'package:joostwineappv3/data/models/wines.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:joostwineappv3/core/constants/color_constants.dart';
-import 'package:joostwineappv3/features/add_wine/add_wine_page.dart';
-import 'package:joostwineappv3/features/image_fullscreen/full_screen_image_page.dart';
 
 class WineDetailPage extends StatefulWidget {
   final Wine wine;

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:joostwineappv3/features/wine_list/wine_list_page.dart';
 import 'package:joostwineappv3/features/add_wine/add_wine_page.dart';
 import 'package:joostwineappv3/features/wine_details/wine_detail_page.dart';
 import 'package:joostwineappv3/features/settings/settings_page.dart';

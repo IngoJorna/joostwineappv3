@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'features/settings/settings_page.dart';
-import 'features/profile/profile_page.dart';
 import 'features/wine_list/wine_list_page.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'data/onboarding_service.dart';
@@ -108,10 +106,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final GlobalKey<WineListPageState> _wineListKey = GlobalKey<WineListPageState>();
-
-  void _handleWinesImported() {
-    _wineListKey.currentState?.loadWines();
-  }
 
   @override
   Widget build(BuildContext context) {
